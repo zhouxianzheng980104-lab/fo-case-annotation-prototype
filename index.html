@@ -1,0 +1,1561 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FusionOne</title>
+<style>
+  :root {
+    --bg-app: #262730;
+    --bg-nav: #202129;
+    --bg-panel: #2b2c36;
+    --bg-surface: #323440;
+    --bg-input: #252630;
+    --bg-hover: #383a48;
+    --border: #3d3f4e;
+    --border-light: #4e5063;
+    --primary: #7c69ef;
+    --primary-hover: #8f7ef7;
+    --primary-soft: rgba(124, 105, 239, 0.18);
+    --text-main: #eaecf2;
+    --text-sub: #a6aab8;
+    --text-muted: #7a7e8f;
+    --success: #34c77b;
+    --success-bg: rgba(52, 199, 123, 0.14);
+    --warning: #f0a43c;
+    --warning-bg: rgba(240, 164, 60, 0.15);
+    --danger: #eb5e68;
+    --danger-bg: rgba(235, 94, 104, 0.15);
+    --radius: 4px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; outline: none; transition: all .15s; }
+  input, select, textarea {
+    font-family: inherit; color: var(--text-main); background: var(--bg-input);
+    border: 1px solid var(--border); border-radius: var(--radius); outline: none; font-size: 12.5px;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #454759; border-radius: 3px; }
+
+  /* 顶栏（对齐 FusionOne 真实布局） */
+  .topbar {
+    height: 52px; background: var(--bg-nav); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; position: sticky; top: 0; z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 28px; height: 100%; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #fff; }
+  .logo-ring {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: conic-gradient(from 130deg, #a290ff, #58d5ff, #7c69ef, #a290ff);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-ring::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--bg-nav); }
+  .nav-items { display: flex; align-items: center; gap: 6px; height: 100%; }
+  .nav-item {
+    height: 100%; padding: 0 14px; display: flex; align-items: center; gap: 6px;
+    color: var(--text-sub); font-size: 14px; position: relative; background: transparent;
+  }
+  .nav-item:hover { color: #fff; }
+  .nav-item.active { color: #fff; font-weight: 500; }
+  .nav-item.active::after {
+    content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px;
+    background: var(--primary);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+  .account-select {
+    background: #2c2d38; border: 1px solid var(--border-light); color: var(--text-main);
+    padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor: pointer;
+  }
+
+  /* 通用容器 & 按钮 */
+  .page-wrap { padding: 16px 20px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 5px 14px; border-radius: 4px; font-size: 12.5px;
+    background: #383a48; color: var(--text-main); border: 1px solid var(--border-light); white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { background: #444757; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-pill { border-radius: 16px; padding: 5px 16px; }
+  .btn-row {
+    padding: 3px 10px; font-size: 12px; border-radius: 12px;
+    background: transparent; color: #cfd2de; border: 1px solid #4c4f61;
+  }
+  .btn-row:hover { border-color: var(--primary); color: #fff; }
+  .btn-row-primary { border-color: var(--primary); color: #c7bfff; background: rgba(124,105,239,0.12); }
+  .btn-row-primary:hover { background: var(--primary); color: #fff; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* 二级 Tab */
+  .sub-tabs {
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .sub-tab-list { display: flex; gap: 4px; }
+  .sub-tab {
+    padding: 9px 16px; background: transparent; color: var(--text-sub);
+    font-size: 13.5px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .sub-tab:hover { color: #fff; }
+  .sub-tab.active { color: #fff; font-weight: 500; border-bottom-color: var(--primary); }
+
+  /* 搜索与筛选栏 */
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .search-input { width: 220px; padding: 6px 12px; border-radius: 4px; }
+  .select-input { padding: 6px 10px; min-width: 136px; }
+
+  /* 专家统计栏（筛选单个专家时出现） */
+  .expert-stat-bar {
+    background: #2f3140; border: 1px solid var(--border-light); border-radius: 4px;
+    padding: 8px 14px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+  .stat-nums { display: flex; gap: 18px; align-items: center; font-size: 12.5px; color: var(--text-sub); }
+  .stat-nums strong { color: #fff; margin-left: 4px; }
+
+  /* 表格（贴合 FO 影像数据列表） */
+  .table-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; overflow: visible; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    background: #30323e; color: var(--text-sub); font-weight: 500; text-align: left;
+    padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+  }
+  td { padding: 11px 12px; border-bottom: 1px solid #353745; vertical-align: middle; font-size: 12.5px; }
+  tr:hover td { background: rgba(124, 105, 239, 0.08); }
+  tr:last-child td { border-bottom: none; }
+  .avatar {
+    width: 32px; height: 32px; border-radius: 50%; background: #434659;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 500; color: #d5d8e6; font-size: 13px; flex-shrink: 0;
+  }
+  .patient-cell { display: flex; align-items: center; gap: 10px; }
+  .sub-text { font-size: 12px; color: var(--text-muted); }
+
+  /* 状态文字/轻标签 */
+  .status-txt { font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+  .dot-success { background: var(--success); }
+  .dot-warning { background: var(--warning); }
+  .dot-primary { background: var(--primary); }
+  .dot-muted { background: var(--text-muted); }
+
+  .chip {
+    display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 12px;
+    background: #373947; color: #cfd2df; margin: 2px 4px 2px 0;
+  }
+  .chip-done { background: var(--success-bg); color: var(--success); }
+
+  /* Hover 气泡 */
+  .hover-wrap { position: relative; display: inline-block; }
+  .hover-tip {
+    display: none; position: absolute; bottom: calc(100% + 6px); left: 0;
+    background: #1a1b22; border: 1px solid var(--border-light); color: #eaecf2;
+    padding: 8px 10px; border-radius: 4px; min-width: 180px; z-index: 80;
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); font-size: 12px; line-height: 1.6;
+  }
+  .hover-wrap:hover .hover-tip { display: block; }
+
+  /* 胶囊按钮（对齐截图 2–9 表单风格） */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    padding: 5px 14px; border-radius: 4px; font-size: 12.5px;
+    background: #3c3e4c; color: #d6d9e6; border: 1px solid transparent;
+  }
+  .pill:hover:not(:disabled) { background: #484a5b; }
+  .pill.active { background: var(--primary); color: #fff; }
+  .pill.sm { padding: 3px 10px; font-size: 12px; }
+  .pill:disabled { opacity: .65; cursor: default; }
+
+  /* 专家标注工作台（左问题列表 · 右方案标注） */
+  .workspace-shell { display: flex; flex-direction: column; height: calc(100vh - 52px); }
+  .workspace-header {
+    height: 46px; padding: 0 18px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+  }
+  .split-container { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+  .split-left {
+    width: 44%; min-width: 340px; max-width: 65%;
+    overflow-y: auto; padding: 14px 20px; background: #262730;
+  }
+  .split-resizer { width: 4px; background: var(--border); cursor: col-resize; flex-shrink: 0; }
+  .split-resizer:hover { background: var(--primary); }
+  .split-right { flex: 1; overflow-y: auto; padding: 16px 24px; background: var(--bg-panel); }
+  .workspace-footer {
+    height: 54px; padding: 0 24px; background: var(--bg-nav); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-shrink: 0;
+  }
+
+  /* 左侧只读问题列表（严格贴合系统 1–8 样式） */
+  .prob-section { margin-bottom: 18px; }
+  .prob-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 10px; }
+  .prob-row { display: flex; align-items: baseline; padding: 4px 0; font-size: 12.5px; }
+  .prob-k { width: 118px; flex-shrink: 0; color: var(--text-sub); }
+  .prob-v { color: var(--text-main); }
+
+  /* 右侧方案表单（严格贴合截图 2–9 表单风格） */
+  .form-section { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #363846; }
+  .form-section:last-child { border-bottom: none; }
+  .form-sec-title { font-size: 14px; font-weight: 600; color: #fff; margin-bottom: 12px; }
+  .field-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .field-row:last-child { margin-bottom: 0; }
+  .field-label { width: 102px; flex-shrink: 0; color: var(--text-sub); font-size: 12.5px; padding-top: 5px; text-align: right; }
+  .req::before { content: "* "; color: var(--danger); }
+  .sub-block {
+    margin: 10px 0 0 114px; padding: 12px 14px;
+    background: #252630; border: 1px solid #3a3c4c; border-radius: 4px;
+  }
+  .sub-block-full {
+    margin-top: 10px; padding: 12px 14px;
+    background: #252630; border: 1px solid #3a3c4c; border-radius: 4px;
+  }
+  .inline-inputs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .num-input { width: 80px; padding: 5px 8px; text-align: center; }
+
+  .plan-tab-bar { display: flex; gap: 6px; margin-top: 12px; }
+  .plan-tab {
+    padding: 5px 14px; border-radius: 4px; font-size: 12.5px;
+    background: #252630; color: var(--text-sub); border: 1px solid var(--border);
+  }
+  .plan-tab.active { background: var(--primary-soft); color: #fff; border-color: var(--primary); }
+
+  /* 图形化牙位图 */
+  .tooth-chart { background: #1f2029; border: 1px solid var(--border); border-radius: 4px; padding: 8px; }
+  .tooth-row { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; }
+  .tooth-row.deciduous { grid-template-columns: repeat(10, 1fr); }
+  .tooth-cell {
+    text-align: center; padding: 5px 0; border-radius: 3px; font-size: 11px;
+    background: #333544; color: #cfd2df; cursor: pointer; user-select: none;
+  }
+  .tooth-cell:hover { background: #45485d; }
+  .tooth-cell.selected { background: var(--primary); color: #fff; font-weight: 600; }
+
+  /* 影像网格 */
+  .media-group-title { font-size: 13px; color: var(--text-sub); margin: 12px 0 8px; }
+  .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .media-card {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px;
+    overflow: hidden; cursor: pointer;
+  }
+  .media-card:hover { border-color: var(--primary); }
+  .media-thumb {
+    height: 82px; background: #1b1c24; display: flex; align-items: center; justify-content: center;
+    position: relative; color: var(--text-muted); font-size: 12px;
+  }
+  .media-foot { padding: 6px 8px; font-size: 12px; color: var(--text-sub); display: flex; justify-content: space-between; }
+  .mosaic-bar {
+    position: absolute; top: 30px; left: 28%; right: 28%; height: 12px;
+    background: repeating-linear-gradient(90deg, #8e8a82 0 5px, #68645e 5px 10px);
+    opacity: .9; border-radius: 2px;
+  }
+
+  /* 抽屉（对齐截图 11：收录病例详情抽屉） */
+  .drawer-mask, .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 200;
+    display: flex; justify-content: flex-end;
+  }
+  .modal-mask { align-items: center; justify-content: center; }
+  .drawer {
+    width: 760px; max-width: 92vw; height: 100vh; background: var(--bg-panel);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  }
+  .drawer-head {
+    padding: 18px 24px 12px; display: flex; align-items: flex-start; justify-content: space-between;
+  }
+  .drawer-title { font-size: 16px; font-weight: 600; color: #fff; }
+  .drawer-sub { font-size: 12.5px; color: var(--text-sub); margin-top: 4px; }
+  .drawer-tabs {
+    padding: 0 24px; border-bottom: 1px solid var(--border); display: flex; gap: 20px;
+  }
+  .drawer-tab {
+    padding: 8px 2px; background: transparent; color: var(--text-sub);
+    font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .drawer-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 18px 24px; }
+
+  /* 弹窗 */
+  .modal {
+    width: 500px; max-width: 92vw; background: var(--bg-panel); border: 1px solid var(--border-light);
+    border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.55);
+  }
+  .modal-head {
+    padding: 14px 18px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 14px;
+  }
+  .modal-body { padding: 16px 18px; max-height: 68vh; overflow-y: auto; }
+  .modal-foot {
+    padding: 12px 18px; border-top: 1px solid var(--border);
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .expert-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border: 1px solid var(--border); border-radius: 4px;
+    margin-bottom: 8px; cursor: pointer; background: #262730;
+  }
+  .expert-row.picked { border-color: var(--primary); background: var(--primary-soft); }
+
+  .plan-card {
+    background: #252630; border: 1px solid var(--border); border-radius: 4px;
+    padding: 12px 14px; margin-bottom: 10px;
+  }
+  .plan-card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #353745;
+  }
+
+  .toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+    background: #1a1b22; border: 1px solid var(--primary); color: #fff;
+    padding: 8px 18px; border-radius: 4px; font-size: 13px; z-index: 300;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toastRoot"></div>
+
+<script>
+const EXPERTS = [
+  { id: 'exp_li', name: '专家A', dept: '正畸一科 · 主任医师' },
+  { id: 'exp_chen', name: '专家B', dept: '正畸二科 · 主任医师' },
+  { id: 'exp_zhang', name: '专家C', dept: '正畸三科 · 主任医师' },
+  { id: 'exp_zhao', name: '专家D', dept: '早期矫治组 · 副主任医师' }
+];
+
+function makeProblems(ov = {}) {
+  return Object.assign({
+    chief: ['牙不齐', '嘴凸'],
+    molarL: '安氏Ⅱ类', molarR: '安氏Ⅱ类',
+    crowdU: '5.5', crowdL: '4.0',
+    overbite: 'Ⅱ°深覆合', overjet: '5.2',
+    midU: '居中', midL: '右偏 1.0 mm',
+    boltonAnt: '78.4', boltonAll: '91.2', spee: '3.0',
+    hygiene: '良好', calculus: '+',
+    missing: '无', impacted: '18、28', supernumerary: '无', caries: '36',
+    sagittal: '骨性Ⅱ类', vertical: '高角', chinSym: '基本对称',
+    profile: '凸面型', frontSym: '基本对称', gummy: '无',
+    tmjL: '基本正常', tmjR: '基本正常', openType: '↓', openDeg: '正常',
+    lipHabit: ['开唇露齿'], tongueHabit: [], thumbHabit: [], mouthBreath: '无', bruxism: '无', unilateralChew: '无', otherHabit: '',
+    growth: '衰退期',
+    angle: '安氏Ⅱ类1分类', mao: ['Ⅱ类2', 'Ⅰ类1']
+  }, ov);
+}
+
+function defaultPathPlan(pathKey) {
+  const base = {
+    preOrtho: [], perioTypes: [], preOther: '',
+    postOrtho: [], retentionNote: '', followupYears: '', postOther: ''
+  };
+  if (pathKey === 'regular_ortho') return {
+    ...base, strategy: '', decisionReasons: [], extractTeeth: [],
+    anchorageU: '', anchorageL: '', nonExtractMethods: [],
+    expAnchorage: '', expSpeed: '', expTargetMm: '', distalU: '', distalL: '', proclineArches: [],
+    specialDesign: []
+  };
+  if (pathKey === 'ortho_surgery') return {
+    ...base, decisionReasons: [], surgeryMode: '', sites: [], maxillaProcs: [], mandibleProcs: [], preOpStrategy: ''
+  };
+  if (pathKey === 'early_ortho') return {
+    ...base, earlyModules: [], skeletalType: '', class2Methods: [], class3Methods: [], badHabits: [], dentalMethods: []
+  };
+  return {
+    preOrtho: [], perioTypes: [], preOther: '',
+    ntItems: [], ageMin: '', ageMax: '', followupMinM: '', followupMaxM: '', ntOther: ''
+  };
+}
+
+const state = {
+  role: 'admin',            // 'admin' | 'exp_li' | 'exp_chen'
+  adminTab: 'annotation',   // 'pending' | 'library' | 'annotation'
+  expertTab: 'pending',     // 'pending' | 'submitted'
+  view: 'list',             // 'list' | 'expert_workspace'
+  expertLeftTab: 'problems',// 'problems' | 'media'
+  search: '',
+  annoStatusFilter: 'all',
+  expertFilter: 'all',
+  expertSubFilter: 'all',
+  selectedLibIds: [],
+  selectedAnnoIds: [],
+  drawerCaseId: null,
+  drawerTab: 'detail',
+  modal: null,
+  cases: [
+    {
+      id: '2026-000088', patientName: '演示患者A', patientId: 'DEMO-20260001',
+      gender: '男', age: 21, dentition: '恒牙期', creator: '提交人A',
+      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-25',
+      sentToAnnotation: true, assignedExperts: ['exp_li', 'exp_chen', 'exp_zhang'],
+      annotationStatus: 'partial',
+      problems: makeProblems(),
+      origPlan: { type: '恒牙列矫治', appliance: '固定矫治器', extract: '14、24、34、44', step1: '排齐整平牙列，滑动法关闭拔牙间隙，调整咬合关系。' },
+      auditLogs: [
+        { time: '2026-12-24 16:20', user: '管理员', action: '审核通过', note: '' },
+        { time: '2026-12-24 10:05', user: '提交人A', action: '发起申请', note: '' }
+      ],
+      expertPlans: {
+        exp_chen: {
+          status: 'submitted', submittedAt: '2026-12-25 10:18',
+          selectedPaths: ['regular_ortho'], activePathTab: 'regular_ortho',
+          plans: {
+            regular_ortho: {
+              ...defaultPathPlan('regular_ortho'),
+              preOrtho: ['龋齿治疗'], strategy: 'extract',
+              decisionReasons: ['牙列拥挤度', '切牙内收', '面部软组织侧貌', '垂直骨面型'],
+              extractTeeth: ['14', '24', '34', '44'], anchorageU: '强支抗', anchorageL: '中支抗',
+              specialDesign: ['种植体支抗', 'Ⅱ类牵引'], postOrtho: ['保持', '定期复查'], retentionNote: '压膜保持器', followupYears: '2'
+            }
+          }
+        }
+      }
+    },
+    {
+      id: '2026-000091', patientName: '演示患者B', patientId: 'DEMO-20260002',
+      gender: '男', age: 19, dentition: '恒牙期', creator: '提交人B',
+      auditStatus: 'approved', shareScope: '全科共享', time: '2026-12-23',
+      sentToAnnotation: true, assignedExperts: ['exp_li', 'exp_chen'],
+      annotationStatus: 'pending',
+      problems: makeProblems({
+        chief: ['兜齿', '脸歪'], molarL: '安氏Ⅲ类', molarR: '安氏Ⅲ类',
+        crowdU: '2.0', crowdL: '1.5', overbite: '开合', overjet: '-3.5',
+        sagittal: '骨性Ⅲ类', vertical: '高角', chinSym: '颏点左偏',
+        profile: '凹面型', frontSym: '颏点左偏', angle: '安氏Ⅲ类', mao: ['Ⅲ类1', 'Ⅱ类1']
+      }),
+      origPlan: { type: '正畸正颌联合治疗', appliance: '固定矫治器', extract: '无', step1: '术前正畸去代偿后行双颌手术。' },
+      auditLogs: [{ time: '2026-12-23 14:10', user: '管理员', action: '审核通过', note: '' }],
+      expertPlans: {}
+    },
+    {
+      id: '2026-000094', patientName: '演示患者C', patientId: 'DEMO-20260003',
+      gender: '女', age: 9, dentition: '替牙期', creator: '提交人C',
+      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-22',
+      sentToAnnotation: true, assignedExperts: [],
+      annotationStatus: 'unassigned',
+      problems: makeProblems({
+        chief: ['牙不齐', '嘴凸'], crowdU: '3.0', crowdL: '2.5', overbite: 'Ⅲ°深覆合', overjet: '6.8',
+        sagittal: '骨性Ⅱ类', vertical: '均角', growth: '高峰期', mouthBreath: '有', lipHabit: ['咬下唇习惯'],
+        angle: '安氏Ⅱ类1分类', mao: ['Ⅱ类2']
+      }),
+      origPlan: { type: '早期矫治', appliance: '功能矫治器', extract: '无', step1: 'Twin-Block 导下颌向前。' },
+      auditLogs: [{ time: '2026-12-22 11:30', user: '管理员', action: '审核通过', note: '' }],
+      expertPlans: {}
+    },
+    {
+      id: '2026-000085', patientName: '演示患者D', patientId: 'DEMO-20260004',
+      gender: '女', age: 24, dentition: '恒牙期', creator: '提交人D',
+      auditStatus: 'approved', shareScope: '全科共享', time: '2026-12-20',
+      sentToAnnotation: true, assignedExperts: ['exp_li', 'exp_chen'],
+      annotationStatus: 'completed',
+      problems: makeProblems({
+        chief: ['牙不齐'], molarL: '安氏Ⅰ类', molarR: '安氏Ⅰ类', crowdU: '3.2', crowdL: '3.0',
+        overbite: '正常', overjet: '2.8', sagittal: '骨性Ⅰ类', vertical: '均角', profile: '直面型',
+        angle: '安氏Ⅰ类', mao: ['Ⅰ类1']
+      }),
+      origPlan: { type: '恒牙列矫治', appliance: '无托槽隐形矫治器', extract: '无', step1: '不拔牙片切排齐。' },
+      auditLogs: [{ time: '2026-12-20 09:40', user: '管理员', action: '审核通过', note: '' }],
+      expertPlans: {
+        exp_li: {
+          status: 'submitted', submittedAt: '2026-12-21 15:20',
+          selectedPaths: ['regular_ortho'], activePathTab: 'regular_ortho',
+          plans: { regular_ortho: { ...defaultPathPlan('regular_ortho'), preOrtho: ['无需正畸前治疗'], strategy: 'non_extract', decisionReasons: ['牙列拥挤度', '面部软组织侧貌'], nonExtractMethods: ['片切', '扩弓'], expAnchorage: '牙支持式', expSpeed: '慢扩', expTargetMm: '2.0', postOrtho: ['保持'] } }
+        },
+        exp_chen: {
+          status: 'submitted', submittedAt: '2026-12-22 09:12',
+          selectedPaths: ['regular_ortho'], activePathTab: 'regular_ortho',
+          plans: { regular_ortho: { ...defaultPathPlan('regular_ortho'), preOrtho: ['无需正畸前治疗'], strategy: 'non_extract', decisionReasons: ['牙列拥挤度', '切牙内收'], nonExtractMethods: ['片切', '推磨牙向远中'], distalU: '双侧', distalL: '双侧', postOrtho: ['保持'] } }
+        }
+      }
+    },
+    {
+      id: '2026-000097', patientName: '演示患者E', patientId: 'DEMO-20260005',
+      gender: '男', age: 14, dentition: '恒牙期', creator: '提交人E',
+      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-25',
+      sentToAnnotation: false, assignedExperts: [],
+      annotationStatus: 'none',
+      problems: makeProblems({ chief: ['牙不齐', '缺牙'], missing: '12、22', sagittal: '骨性Ⅰ类', profile: '直面型', angle: '安氏Ⅰ类' }),
+      origPlan: { type: '恒牙列矫治', appliance: '固定矫治器', extract: '无', step1: '开拓12、22间隙。' },
+      auditLogs: [{ time: '2026-12-25 09:15', user: '管理员', action: '审核通过', note: '' }],
+      expertPlans: {}
+    },
+    {
+      id: '2026-000102', patientName: '演示患者F', patientId: 'DEMO-20260006',
+      gender: '女', age: 16, dentition: '恒牙期', creator: '提交人F',
+      auditStatus: 'pending', shareScope: '管理员共享', time: '2026-12-25',
+      sentToAnnotation: false, assignedExperts: [],
+      annotationStatus: 'none',
+      problems: makeProblems({ chief: ['嘴凸', '牙不齐'], overjet: '6.0', sagittal: '骨性Ⅱ类', vertical: '高角', profile: '凸面型', gummy: '有' }),
+      origPlan: { type: '恒牙列矫治', appliance: '固定矫治器', extract: '14、24、34、44', step1: '拔牙内收前牙。' },
+      auditLogs: [{ time: '2026-12-25 14:30', user: '提交人F', action: '发起申请', note: '' }],
+      expertPlans: {}
+    }
+  ]
+};
+
+let expertDraft = null;
+
+function nowStr() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function toast(msg) {
+  const el = document.getElementById('toastRoot');
+  el.innerHTML = `<div class="toast">${msg}</div>`;
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.innerHTML = ''; }, 2200);
+}
+function getCase(id) { return state.cases.find(c => c.id === id); }
+function getExpertName(eid) { return (EXPERTS.find(e => e.id === eid) || {}).name || eid; }
+function recomputeStatus(c) {
+  if (!c.sentToAnnotation) { c.annotationStatus = 'none'; return; }
+  const total = c.assignedExperts.length;
+  if (total === 0) { c.annotationStatus = 'unassigned'; return; }
+  const done = c.assignedExperts.filter(e => c.expertPlans[e] && c.expertPlans[e].status === 'submitted').length;
+  c.annotationStatus = done === 0 ? 'pending' : (done < total ? 'partial' : 'completed');
+}
+function toggleArr(arr, val) {
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1); else arr.push(val);
+  render();
+}
+
+function render() {
+  document.getElementById('app').innerHTML = renderTopbar() + renderBody() + renderDrawer() + renderModal();
+  bindSplitResizer();
+}
+
+function renderTopbar() {
+  const isAdmin = state.role === 'admin';
+  return `
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo"><span class="logo-ring"></span><span>FusionOne</span></div>
+        <nav class="nav-items">
+          ${isAdmin ? `
+            <button class="nav-item">影像数据</button>
+            <button class="nav-item">正畸订单</button>
+            <button class="nav-item">AI助手</button>
+            <button class="nav-item active" onclick="state.view='list';render()">病例库</button>
+            <button class="nav-item">异常处理</button>
+            <button class="nav-item">帐号管理</button>
+          ` : `
+            <button class="nav-item active" onclick="state.view='list';render()">标注库</button>
+          `}
+        </nav>
+      </div>
+      <div class="topbar-right">
+        <select class="account-select" onchange="state.role=this.value;state.view='list';state.drawerCaseId=null;state.modal=null;render()">
+          <option value="admin" ${state.role==='admin'?'selected':''}>病例库管理员</option>
+          <option value="exp_li" ${state.role==='exp_li'?'selected':''}>标注专家（专家A）</option>
+          <option value="exp_chen" ${state.role==='exp_chen'?'selected':''}>标注专家（专家B）</option>
+        </select>
+      </div>
+    </header>
+  `;
+}
+
+function renderBody() {
+  if (state.view === 'expert_workspace') return renderExpertWorkspace();
+  return state.role === 'admin' ? renderAdminPage() : renderExpertList();
+}
+
+/* ==================== 管理员视图 ==================== */
+function renderAdminPage() {
+  const pendingList = state.cases.filter(c => c.auditStatus === 'pending');
+  const libraryList = state.cases.filter(c => c.auditStatus === 'approved');
+  const annoList = state.cases.filter(c => c.auditStatus === 'approved' && c.sentToAnnotation);
+
+  let filteredAnno = annoList.filter(c => {
+    if (state.search && !c.patientName.includes(state.search) && !c.id.includes(state.search) && !c.patientId.includes(state.search)) return false;
+    if (state.annoStatusFilter !== 'all' && c.annotationStatus !== state.annoStatusFilter) return false;
+    if (state.expertFilter !== 'all') {
+      if (!c.assignedExperts.includes(state.expertFilter)) return false;
+      const done = c.expertPlans[state.expertFilter] && c.expertPlans[state.expertFilter].status === 'submitted';
+      if (state.expertSubFilter === 'pending' && done) return false;
+      if (state.expertSubFilter === 'submitted' && !done) return false;
+    }
+    return true;
+  });
+
+  let expertStatBar = '';
+  if (state.adminTab === 'annotation' && state.expertFilter !== 'all') {
+    const eid = state.expertFilter;
+    const allForExp = annoList.filter(c => c.assignedExperts.includes(eid));
+    const doneCnt = allForExp.filter(c => c.expertPlans[eid] && c.expertPlans[eid].status === 'submitted').length;
+    const todoCnt = allForExp.length - doneCnt;
+    expertStatBar = `
+      <div class="expert-stat-bar">
+        <div class="stat-nums">
+          <span>${getExpertName(eid)}</span>
+          <span>总分配<strong>${allForExp.length}</strong></span>
+          <span>已标注<strong style="color:var(--success)">${doneCnt}</strong></span>
+          <span>待标注<strong style="color:var(--warning)">${todoCnt}</strong></span>
+        </div>
+        <div class="pill-group">
+          <button class="pill sm ${state.expertSubFilter==='all'?'active':''}" onclick="state.expertSubFilter='all';render()">全部</button>
+          <button class="pill sm ${state.expertSubFilter==='pending'?'active':''}" onclick="state.expertSubFilter='pending';render()">待标注</button>
+          <button class="pill sm ${state.expertSubFilter==='submitted'?'active':''}" onclick="state.expertSubFilter='submitted';render()">已标注</button>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="page-wrap">
+      <div class="sub-tabs">
+        <div class="sub-tab-list">
+          <button class="sub-tab ${state.adminTab==='pending'?'active':''}" onclick="state.adminTab='pending';render()">待审核 (${pendingList.length})</button>
+          <button class="sub-tab ${state.adminTab==='library'?'active':''}" onclick="state.adminTab='library';render()">病例库 (${libraryList.length})</button>
+          <button class="sub-tab ${state.adminTab==='annotation'?'active':''}" onclick="state.adminTab='annotation';render()">标注库 (${annoList.length})</button>
+        </div>
+        <div style="display:flex;gap:8px;padding-bottom:6px;">
+          ${state.adminTab === 'library' ? `
+            <button class="btn btn-primary" ${!state.selectedLibIds.length?'disabled':''} onclick="sendToAnnotation(state.selectedLibIds)">发送至标注库${state.selectedLibIds.length?` (${state.selectedLibIds.length})`:''}</button>
+          ` : ''}
+          ${state.adminTab === 'annotation' ? `
+            <button class="btn btn-primary" ${!state.selectedAnnoIds.length?'disabled':''} onclick="openAssignModal(state.selectedAnnoIds)">批量分配专家${state.selectedAnnoIds.length?` (${state.selectedAnnoIds.length})`:''}</button>
+            <button class="btn" onclick="exportExcelCsv()">导出 Excel</button>
+          ` : ''}
+        </div>
+      </div>
+
+      ${state.adminTab === 'pending' ? renderPendingTable(pendingList) : ''}
+      ${state.adminTab === 'library' ? renderLibraryTable(libraryList) : ''}
+      ${state.adminTab === 'annotation' ? `
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <input class="search-input" placeholder="请输入患者ID/患者姓名/病例号" value="${state.search}" oninput="state.search=this.value;render()" />
+            <div class="pill-group">
+              ${[['all','全部'],['unassigned','待分配专家'],['pending','待标注'],['partial','部分标注'],['completed','全标完']]
+                .map(([k,lbl]) => `<button class="pill sm ${state.annoStatusFilter===k?'active':''}" onclick="state.annoStatusFilter='${k}';render()">${lbl}</button>`).join('')}
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <select class="select-input" onchange="state.expertFilter=this.value;state.expertSubFilter='all';render()">
+              <option value="all" ${state.expertFilter==='all'?'selected':''}>全部专家</option>
+              ${EXPERTS.map(e => `<option value="${e.id}" ${state.expertFilter===e.id?'selected':''}>${e.name}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        ${expertStatBar}
+        ${renderAnnotationTable(filteredAnno)}
+      ` : ''}
+    </div>
+  `;
+}
+
+function renderPendingTable(list) {
+  if (!list.length) return `<div class="table-card" style="padding:48px;text-align:center;color:var(--text-muted);">暂无待审核病例</div>`;
+  return `
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr><th>患者信息</th><th>患者ID</th><th>病例编号</th><th>病例创建人</th><th>提交时间</th><th style="width:120px;">操作</th></tr>
+        </thead>
+        <tbody>
+          ${list.map(c => `
+            <tr>
+              <td><div class="patient-cell"><span class="avatar">${c.patientName[0]}</span><div><div>${c.patientName}</div><div class="sub-text">${c.gender} ${c.age}</div></div></div></td>
+              <td>${c.patientId}</td>
+              <td>${c.id}</td>
+              <td>${c.creator}</td>
+              <td>${c.time}</td>
+              <td><button class="btn-row btn-row-primary" onclick="openDrawer('${c.id}','detail')">审核</button></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderLibraryTable(list) {
+  const unsent = list.filter(c => !c.sentToAnnotation);
+  return `
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" ${unsent.length && unsent.every(c=>state.selectedLibIds.includes(c.id))?'checked':''} onchange="toggleAllLib(this.checked)" /></th>
+            <th>患者信息</th><th>患者ID</th><th>病例编号</th><th>收录分享范围</th><th>标注库</th><th>病例创建人</th><th style="width:190px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(c => `
+            <tr>
+              <td><input type="checkbox" ${c.sentToAnnotation?'disabled':''} ${state.selectedLibIds.includes(c.id)?'checked':''} onchange="toggleLib('${c.id}')" /></td>
+              <td><div class="patient-cell"><span class="avatar">${c.patientName[0]}</span><div><div>${c.patientName}</div><div class="sub-text">${c.gender} ${c.age}</div></div></div></td>
+              <td>${c.patientId}</td>
+              <td>${c.id}</td>
+              <td>${c.shareScope}</td>
+              <td>${c.sentToAnnotation ? `<span class="status-txt"><span class="dot dot-success"></span>已发送</span>` : `<span class="status-txt" style="color:var(--text-muted);">未发送</span>`}</td>
+              <td>${c.creator}</td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  ${!c.sentToAnnotation
+                    ? `<button class="btn-row btn-row-primary" onclick="sendToAnnotation(['${c.id}'])">发送标注</button>`
+                    : ''}
+                  <button class="btn-row" onclick="openDrawer('${c.id}','detail')">查看病例</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderAnnotationTable(list) {
+  if (!list.length) return `<div class="table-card" style="padding:48px;text-align:center;color:var(--text-muted);">暂无数据</div>`;
+  const renderStatus = c => {
+    const total = c.assignedExperts.length;
+    const done = c.assignedExperts.filter(e => c.expertPlans[e] && c.expertPlans[e].status === 'submitted');
+    const todo = c.assignedExperts.filter(e => !done.includes(e));
+    if (c.annotationStatus === 'unassigned') return `<span class="status-txt"><span class="dot dot-warning"></span>待分配专家</span>`;
+    if (c.annotationStatus === 'pending') return `
+      <span class="hover-wrap"><span class="status-txt"><span class="dot dot-muted"></span>待标注 0/${total}</span>
+        <div class="hover-tip">未标注：${todo.map(getExpertName).join('、')}</div>
+      </span>`;
+    if (c.annotationStatus === 'partial') return `
+      <span class="hover-wrap"><span class="status-txt" style="color:#b8adff;"><span class="dot dot-primary"></span>部分标注 ${done.length}/${total}</span>
+        <div class="hover-tip">未标注：${todo.map(getExpertName).join('、')}<br/>已标注：${done.map(getExpertName).join('、')}</div>
+      </span>`;
+    return `<span class="status-txt" style="color:var(--success);"><span class="dot dot-success"></span>全标完 ${total}/${total}</span>`;
+  };
+
+  return `
+    <div class="table-card">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:36px;"><input type="checkbox" ${list.every(c=>state.selectedAnnoIds.includes(c.id))?'checked':''} onchange="toggleAllAnno(this.checked,[${list.map(c=>`'${c.id}'`).join(',')}])" /></th>
+            <th>患者信息</th><th>患者ID</th><th>病例编号</th><th>标注状态</th><th>分配专家</th><th style="width:190px;">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(c => `
+            <tr>
+              <td><input type="checkbox" ${state.selectedAnnoIds.includes(c.id)?'checked':''} onchange="toggleAnno('${c.id}')" /></td>
+              <td><div class="patient-cell"><span class="avatar">${c.patientName[0]}</span><div><div>${c.patientName}</div><div class="sub-text">${c.gender} ${c.age}</div></div></div></td>
+              <td>${c.patientId}</td>
+              <td>${c.id}</td>
+              <td>${renderStatus(c)}</td>
+              <td>
+                ${c.assignedExperts.length
+                  ? c.assignedExperts.map(e => {
+                      const ok = c.expertPlans[e] && c.expertPlans[e].status === 'submitted';
+                      return `<span class="chip ${ok?'chip-done':''}">${getExpertName(e)}</span>`;
+                    }).join('')
+                  : '<span class="sub-text">-</span>'}
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-row btn-row-primary" onclick="openAssignModal(['${c.id}'])">分配专家</button>
+                  <button class="btn-row" onclick="openDrawer('${c.id}','annotations')">查看方案</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function sendToAnnotation(ids) {
+  ids.forEach(id => {
+    const c = getCase(id);
+    if (c && !c.sentToAnnotation) { c.sentToAnnotation = true; recomputeStatus(c); }
+  });
+  state.selectedLibIds = [];
+  state.adminTab = 'annotation';
+  toast('已发送至标注库');
+  render();
+}
+function toggleLib(id) {
+  const i = state.selectedLibIds.indexOf(id);
+  if (i >= 0) state.selectedLibIds.splice(i, 1); else state.selectedLibIds.push(id);
+  render();
+}
+function toggleAllLib(checked) {
+  state.selectedLibIds = checked ? state.cases.filter(c => c.auditStatus==='approved' && !c.sentToAnnotation).map(c=>c.id) : [];
+  render();
+}
+function toggleAnno(id) {
+  const i = state.selectedAnnoIds.indexOf(id);
+  if (i >= 0) state.selectedAnnoIds.splice(i, 1); else state.selectedAnnoIds.push(id);
+  render();
+}
+function toggleAllAnno(checked, ids) {
+  state.selectedAnnoIds = checked ? [...ids] : [];
+  render();
+}
+
+/* ==================== 专家视图 ==================== */
+function renderExpertList() {
+  const eid = state.role;
+  const myCases = state.cases.filter(c => c.sentToAnnotation && c.assignedExperts.includes(eid));
+  const pending = myCases.filter(c => !c.expertPlans[eid] || c.expertPlans[eid].status !== 'submitted');
+  const submitted = myCases.filter(c => c.expertPlans[eid] && c.expertPlans[eid].status === 'submitted');
+  const list = state.expertTab === 'pending' ? pending : submitted;
+
+  return `
+    <div class="page-wrap">
+      <div class="sub-tabs">
+        <div class="sub-tab-list">
+          <button class="sub-tab ${state.expertTab==='pending'?'active':''}" onclick="state.expertTab='pending';render()">待标注 (${pending.length})</button>
+          <button class="sub-tab ${state.expertTab==='submitted'?'active':''}" onclick="state.expertTab='submitted';render()">已标注 (${submitted.length})</button>
+        </div>
+      </div>
+      <div class="table-card">
+        ${!list.length ? `<div style="padding:48px;text-align:center;color:var(--text-muted);">暂无病例</div>` : `
+          <table>
+            <thead>
+              <tr><th>病例编号</th><th>性别</th><th>年龄</th><th>牙龄</th><th>状态</th>${state.expertTab==='submitted'?'<th>提交时间</th>':''}<th style="width:130px;">操作</th></tr>
+            </thead>
+            <tbody>
+              ${list.map(c => {
+                const ep = c.expertPlans[eid];
+                const isDone = ep && ep.status === 'submitted';
+                const isDraft = ep && ep.status === 'draft';
+                return `
+                  <tr>
+                    <td>${c.id}</td>
+                    <td>${c.gender}</td>
+                    <td>${c.age}</td>
+                    <td>${c.dentition}</td>
+                    <td>${isDone ? `<span class="status-txt" style="color:var(--success);"><span class="dot dot-success"></span>已提交</span>` : (isDraft ? `<span class="status-txt"><span class="dot dot-warning"></span>已暂存</span>` : `<span class="status-txt"><span class="dot dot-muted"></span>未开始</span>`)}</td>
+                    ${state.expertTab==='submitted' ? `<td>${ep.submittedAt}</td>` : ''}
+                    <td>
+                      ${isDone
+                        ? `<button class="btn-row" onclick="openExpertWorkspace('${c.id}', true)">查看方案</button>`
+                        : `<button class="btn-row btn-row-primary" onclick="openExpertWorkspace('${c.id}', false)">${isDraft ? '继续标注' : '开始标注'}</button>`}
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function openExpertWorkspace(caseId, readonly) {
+  const c = getCase(caseId);
+  const existing = c.expertPlans[state.role];
+  if (existing) {
+    expertDraft = JSON.parse(JSON.stringify(existing));
+    expertDraft.caseId = caseId; expertDraft.readonly = readonly;
+    expertDraft.activePathTab = expertDraft.selectedPaths[0] || 'regular_ortho';
+    expertDraft.toothMode = 'permanent';
+  } else {
+    expertDraft = {
+      caseId, readonly, status: 'draft',
+      selectedPaths: ['regular_ortho'], activePathTab: 'regular_ortho', toothMode: 'permanent',
+      plans: { regular_ortho: defaultPathPlan('regular_ortho') }
+    };
+  }
+  state.expertLeftTab = 'problems';
+  state.view = 'expert_workspace';
+  render();
+}
+
+function renderExpertWorkspace() {
+  const c = getCase(expertDraft.caseId);
+  const ro = expertDraft.readonly;
+  const PATH_LABELS = {
+    regular_ortho: '常规正畸治疗',
+    ortho_surgery: '正畸正颌联合治疗',
+    early_ortho: '早期正畸治疗',
+    no_treatment: '暂不治疗'
+  };
+  if (!expertDraft.selectedPaths.includes(expertDraft.activePathTab)) {
+    expertDraft.activePathTab = expertDraft.selectedPaths[0];
+  }
+  const curPlan = expertDraft.plans[expertDraft.activePathTab];
+
+  return `
+    <div class="workspace-shell">
+      <div class="workspace-header">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <button class="btn" onclick="state.view='list';render()">返回</button>
+          <span style="font-size:14px;font-weight:600;">${c.id}</span>
+          <span class="sub-text">${c.gender} · ${c.age}岁 · ${c.dentition}</span>
+        </div>
+      </div>
+
+      <div class="split-container">
+        <div class="split-left" id="splitLeft">
+          <div class="sub-tabs" style="margin-bottom:14px;">
+            <div class="sub-tab-list">
+              <button class="sub-tab ${state.expertLeftTab==='problems'?'active':''}" onclick="state.expertLeftTab='problems';render()">患者问题列表</button>
+              <button class="sub-tab ${state.expertLeftTab==='media'?'active':''}" onclick="state.expertLeftTab='media';render()">影像资料</button>
+            </div>
+          </div>
+          ${state.expertLeftTab === 'problems' ? renderReadonlyProblems(c.problems) : renderMediaView(true)}
+        </div>
+
+        <div class="split-resizer" id="splitResizer"></div>
+
+        <div class="split-right">
+          <div class="form-section">
+            <div class="form-sec-title req">总体治疗路径</div>
+            <div class="pill-group">
+              ${Object.entries(PATH_LABELS).map(([k, lbl]) => `
+                <button class="pill ${expertDraft.selectedPaths.includes(k)?'active':''}" ${ro?'disabled':''} onclick="toggleExpertPath('${k}')">${lbl}</button>
+              `).join('')}
+            </div>
+            ${expertDraft.selectedPaths.length > 1 ? `
+              <div class="plan-tab-bar">
+                ${expertDraft.selectedPaths.map((k, idx) => `
+                  <button class="plan-tab ${expertDraft.activePathTab===k?'active':''}" onclick="expertDraft.activePathTab='${k}';render()">方案${idx+1}：${PATH_LABELS[k]}</button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          ${curPlan ? renderPathForm(expertDraft.activePathTab, curPlan, ro) : ''}
+        </div>
+      </div>
+
+      <div class="workspace-footer">
+        <button class="btn" onclick="openPlanPreview()">预览</button>
+        ${!ro ? `
+          <button class="btn" onclick="saveExpertPlan(false)">暂存</button>
+          <button class="btn btn-primary" onclick="saveExpertPlan(true)">提交</button>
+        ` : `<button class="btn btn-primary" onclick="state.view='list';render()">返回</button>`}
+      </div>
+    </div>
+  `;
+}
+
+function renderReadonlyProblems(p) {
+  const habits = [
+    p.lipHabit.length ? `唇习惯：${p.lipHabit.join('、')}` : '',
+    p.tongueHabit.length ? `舌习惯：${p.tongueHabit.join('、')}` : '',
+    p.thumbHabit.length ? `吮指：${p.thumbHabit.join('、')}` : '',
+    p.mouthBreath === '有' ? '口呼吸' : '',
+    p.bruxism === '有' ? '夜磨牙' : '',
+    p.unilateralChew === '有' ? '偏侧咀嚼' : '',
+    p.otherHabit || ''
+  ].filter(Boolean);
+
+  return `
+    <div class="prob-section">
+      <div class="prob-title">1. 主诉</div>
+      <div class="prob-row"><span class="prob-k">主诉</span><span class="prob-v">${p.chief.join('、')}</span></div>
+    </div>
+
+    <div class="prob-section">
+      <div class="prob-title">2. 牙性问题</div>
+      <div class="prob-row"><span class="prob-k">磨牙关系</span><span class="prob-v">左侧 ${p.molarL} / 右侧 ${p.molarR}</span></div>
+      <div class="prob-row"><span class="prob-k">拥挤度</span><span class="prob-v">上牙列 ${p.crowdU} mm / 下牙列 ${p.crowdL} mm</span></div>
+      <div class="prob-row"><span class="prob-k">覆合覆盖</span><span class="prob-v">前牙覆合 ${p.overbite} / 前牙覆盖 ${p.overjet} mm</span></div>
+      <div class="prob-row"><span class="prob-k">中线关系</span><span class="prob-v">上颌 ${p.midU} / 下颌 ${p.midL}</span></div>
+      <div class="prob-row"><span class="prob-k">Bolton 指数</span><span class="prob-v">前牙比 ${p.boltonAnt}% / 全牙比 ${p.boltonAll}%</span></div>
+      <div class="prob-row"><span class="prob-k">Spee 曲线</span><span class="prob-v">${p.spee} mm</span></div>
+      <div class="prob-row"><span class="prob-k">口腔卫生 / 牙石</span><span class="prob-v">${p.hygiene} / ${p.calculus}</span></div>
+      ${p.missing !== '无' ? `<div class="prob-row"><span class="prob-k">缺失牙</span><span class="prob-v">${p.missing}</span></div>` : ''}
+      ${p.impacted !== '无' ? `<div class="prob-row"><span class="prob-k">阻生齿</span><span class="prob-v">${p.impacted}</span></div>` : ''}
+      ${p.supernumerary !== '无' ? `<div class="prob-row"><span class="prob-k">多生牙</span><span class="prob-v">${p.supernumerary}</span></div>` : ''}
+      ${p.caries !== '无' ? `<div class="prob-row"><span class="prob-k">龋病</span><span class="prob-v">${p.caries}</span></div>` : ''}
+    </div>
+
+    <div class="prob-section">
+      <div class="prob-title">3. 骨性问题</div>
+      <div class="prob-row"><span class="prob-k">矢状骨面型</span><span class="prob-v">${p.sagittal}</span></div>
+      <div class="prob-row"><span class="prob-k">垂直骨面型</span><span class="prob-v">${p.vertical}</span></div>
+      <div class="prob-row"><span class="prob-k">颏部对称性</span><span class="prob-v">${p.chinSym}</span></div>
+    </div>
+
+    <div class="prob-section">
+      <div class="prob-title">4. 软组织问题</div>
+      <div class="prob-row"><span class="prob-k">侧貌</span><span class="prob-v">${p.profile}</span></div>
+      <div class="prob-row"><span class="prob-k">正貌</span><span class="prob-v">${p.frontSym}</span></div>
+      <div class="prob-row"><span class="prob-k">露龈笑</span><span class="prob-v">${p.gummy}</span></div>
+    </div>
+
+    <div class="prob-section">
+      <div class="prob-title">5. 颞下颌关节问题</div>
+      <div class="prob-row"><span class="prob-k">左侧 / 右侧 TMJ</span><span class="prob-v">${p.tmjL} / ${p.tmjR}</span></div>
+      <div class="prob-row"><span class="prob-k">开口型 / 开口度</span><span class="prob-v">${p.openType} / ${p.openDeg}</span></div>
+    </div>
+
+    ${habits.length ? `
+      <div class="prob-section">
+        <div class="prob-title">6. 功能问题</div>
+        <div class="prob-row"><span class="prob-k">不良习惯</span><span class="prob-v">${habits.join('；')}</span></div>
+      </div>
+    ` : ''}
+
+    <div class="prob-section">
+      <div class="prob-title">7. 生长发育</div>
+      <div class="prob-row"><span class="prob-k">生长发育</span><span class="prob-v">${p.growth}</span></div>
+    </div>
+
+    <div class="prob-section">
+      <div class="prob-title">8. 诊断</div>
+      <div class="prob-row"><span class="prob-k">安氏分类</span><span class="prob-v">${p.angle}</span></div>
+      <div class="prob-row"><span class="prob-k">毛氏分类</span><span class="prob-v">${p.mao.join('、')}</span></div>
+    </div>
+  `;
+}
+
+function renderMediaView(isMasked) {
+  const photos = ['正面像', '正面微笑像', '右侧面像'];
+  const intra = ['上颌颌面像', '正面咬合像', '下颌颌面像', '左侧咬合像', '右侧咬合像', '覆合覆盖像'];
+  const tools = [
+    { name: '头颅侧位片', action: '头影测量' },
+    { name: '全景片', action: '查看大图' },
+    { name: '数字化牙颌模型', action: '3D 查看' },
+    { name: 'CBCT', action: '影像查看' }
+  ];
+  return `
+    <div class="media-group-title" style="margin-top:0;">面相</div>
+    <div class="media-grid">
+      ${photos.map(n => `
+        <div class="media-card" onclick="openToolModal('${n}')">
+          <div class="media-thumb">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#7d8196" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>
+            ${isMasked ? '<div class="mosaic-bar"></div>' : ''}
+          </div>
+          <div class="media-foot"><span>${n}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="media-group-title">口内照</div>
+    <div class="media-grid">
+      ${intra.map(n => `
+        <div class="media-card" onclick="openToolModal('${n}')">
+          <div class="media-thumb">
+            <svg width="36" height="22" viewBox="0 0 36 22" fill="none" stroke="#b97b84" stroke-width="1.5"><ellipse cx="18" cy="11" rx="14" ry="7"/><path d="M8 11h20"/></svg>
+          </div>
+          <div class="media-foot"><span>${n}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="media-group-title">X线 / 模型 / CBCT</div>
+    <div class="media-grid">
+      ${tools.map(t => `
+        <div class="media-card" onclick="openToolModal('${t.name} - ${t.action}')">
+          <div class="media-thumb">${t.action}</div>
+          <div class="media-foot"><span>${t.name}</span></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+/* ==================== 右侧方案表单 ==================== */
+function toggleExpertPath(pathKey) {
+  const arr = expertDraft.selectedPaths;
+  if (arr.includes(pathKey)) {
+    if (arr.length === 1) return;
+    expertDraft.selectedPaths = arr.filter(x => x !== pathKey);
+    if (expertDraft.activePathTab === pathKey) expertDraft.activePathTab = expertDraft.selectedPaths[0];
+  } else {
+    expertDraft.selectedPaths.push(pathKey);
+    if (!expertDraft.plans[pathKey]) expertDraft.plans[pathKey] = defaultPathPlan(pathKey);
+    expertDraft.activePathTab = pathKey;
+  }
+  render();
+}
+function toggleExclusive(pathKey, field, val, noneLabel) {
+  const plan = expertDraft.plans[pathKey];
+  if (val === noneLabel) {
+    plan[field] = plan[field].includes(noneLabel) ? [] : [noneLabel];
+  } else {
+    plan[field] = plan[field].filter(x => x !== noneLabel);
+    if (plan[field].includes(val)) plan[field] = plan[field].filter(x => x !== val);
+    else plan[field].push(val);
+  }
+  render();
+}
+
+function renderPathForm(pathKey, plan, ro) {
+  const dis = ro ? 'disabled' : '';
+
+  const preHtml = `
+    <div class="form-section">
+      <div class="form-sec-title req">正畸前治疗</div>
+      <div class="pill-group">
+        ${['龋齿治疗','牙周治疗','外科治疗','修复治疗','其他','无需正畸前治疗'].map(opt => `
+          <button class="pill ${(plan.preOrtho||[]).includes(opt)?'active':''}" ${dis} onclick="toggleExclusive('${pathKey}','preOrtho','${opt}','无需正畸前治疗')">${opt}</button>
+        `).join('')}
+      </div>
+      ${(plan.preOrtho||[]).includes('牙周治疗') ? `
+        <div class="sub-block-full">
+          <div class="pill-group">
+            ${['牙周基础治疗','牙周手术治疗'].map(v=>`<button class="pill sm ${(plan.perioTypes||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans['${pathKey}'].perioTypes,'${v}')">${v}</button>`).join('')}
+          </div>
+        </div>` : ''}
+      ${(plan.preOrtho||[]).includes('其他') ? `
+        <div class="sub-block-full"><input style="width:100%;padding:6px 10px;" ${dis} placeholder="请输入" value="${plan.preOther||''}" oninput="expertDraft.plans['${pathKey}'].preOther=this.value" /></div>` : ''}
+    </div>
+  `;
+
+  let mainHtml = '';
+  if (pathKey === 'regular_ortho') {
+    mainHtml = `
+      <div class="form-section">
+        <div class="form-sec-title">常规正畸治疗</div>
+        <div class="field-row">
+          <div class="field-label req">获得间隙方法</div>
+          <div class="pill-group">
+            <button class="pill ${plan.strategy==='extract'?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.strategy='extract';render()">拔牙</button>
+            <button class="pill ${plan.strategy==='non_extract'?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.strategy='non_extract';render()">不拔牙</button>
+          </div>
+        </div>
+
+        ${plan.strategy ? `
+          <div class="field-row">
+            <div class="field-label req">决策理由</div>
+            <div class="pill-group">
+              ${['牙列拥挤度','切牙内收','Spee曲线曲度','磨牙、尖牙关系及中线调整','垂直骨面型','矢状骨面型','面部软组织侧貌'].map(r => `
+                <button class="pill sm ${(plan.decisionReasons||[]).includes(r)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.regular_ortho.decisionReasons,'${r}')">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${plan.strategy === 'extract' ? `
+          <div class="sub-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="req">拔除牙位</span>
+              <div class="pill-group">
+                <button class="pill sm ${expertDraft.toothMode==='permanent'?'active':''}" onclick="expertDraft.toothMode='permanent';render()">恒牙</button>
+                <button class="pill sm ${expertDraft.toothMode==='deciduous'?'active':''}" onclick="expertDraft.toothMode='deciduous';render()">乳牙</button>
+              </div>
+            </div>
+            ${renderToothChart(plan.extractTeeth, ro)}
+            <div class="sub-text" style="margin:6px 0 12px;">已选：${plan.extractTeeth.length ? plan.extractTeeth.join('、') : '无'}</div>
+            <div class="field-row"><div class="field-label req" style="width:74px;">上颌支抗</div><div class="pill-group">${['强支抗','中支抗','弱支抗'].map(v=>`<button class="pill sm ${plan.anchorageU===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.anchorageU='${v}';render()">${v}</button>`).join('')}</div></div>
+            <div class="field-row"><div class="field-label req" style="width:74px;">下颌支抗</div><div class="pill-group">${['强支抗','中支抗','弱支抗'].map(v=>`<button class="pill sm ${plan.anchorageL===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.anchorageL='${v}';render()">${v}</button>`).join('')}</div></div>
+          </div>
+        ` : ''}
+
+        ${plan.strategy === 'non_extract' ? `
+          <div class="sub-block">
+            <div class="pill-group" style="margin-bottom:10px;">
+              ${['片切','扩弓','推磨牙向远中','唇倾前牙'].map(m=>`<button class="pill sm ${(plan.nonExtractMethods||[]).includes(m)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.regular_ortho.nonExtractMethods,'${m}')">${m}</button>`).join('')}
+            </div>
+            ${(plan.nonExtractMethods||[]).includes('扩弓') ? `
+              <div style="padding-top:10px;border-top:1px solid #353745;margin-top:8px;">
+                <div class="field-row"><div class="field-label" style="width:74px;">支抗设计</div><div class="pill-group">${['牙支持式','牙-腭支持式','骨支持式'].map(v=>`<button class="pill sm ${plan.expAnchorage===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.expAnchorage='${v}';render()">${v}</button>`).join('')}</div></div>
+                <div class="field-row"><div class="field-label" style="width:74px;">扩弓速度</div><div class="inline-inputs">
+                  ${['快扩','慢扩'].map(v=>`<button class="pill sm ${plan.expSpeed===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.expSpeed='${v}';render()">${v}</button>`).join('')}
+                  <input class="num-input" ${dis} placeholder="扩弓量" value="${plan.expTargetMm||''}" oninput="expertDraft.plans.regular_ortho.expTargetMm=this.value" /> mm
+                </div></div>
+              </div>` : ''}
+            ${(plan.nonExtractMethods||[]).includes('推磨牙向远中') ? `
+              <div style="padding-top:10px;border-top:1px solid #353745;margin-top:8px;">
+                <div class="field-row"><div class="field-label" style="width:74px;">上颌</div><div class="pill-group">${['左侧','右侧','双侧'].map(v=>`<button class="pill sm ${plan.distalU===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.distalU='${v}';render()">${v}</button>`).join('')}</div></div>
+                <div class="field-row"><div class="field-label" style="width:74px;">下颌</div><div class="pill-group">${['左侧','右侧','双侧'].map(v=>`<button class="pill sm ${plan.distalL===v?'active':''}" ${dis} onclick="expertDraft.plans.regular_ortho.distalL='${v}';render()">${v}</button>`).join('')}</div></div>
+              </div>` : ''}
+            ${(plan.nonExtractMethods||[]).includes('唇倾前牙') ? `
+              <div style="padding-top:10px;border-top:1px solid #353745;margin-top:8px;">
+                <div class="field-row"><div class="field-label" style="width:74px;">颌位</div><div class="pill-group">${['上颌','下颌'].map(v=>`<button class="pill sm ${(plan.proclineArches||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.regular_ortho.proclineArches,'${v}')">${v}</button>`).join('')}</div></div>
+              </div>` : ''}
+          </div>
+        ` : ''}
+
+        <div class="field-row" style="margin-top:14px;">
+          <div class="field-label">特殊设计</div>
+          <div class="pill-group">
+            ${['口外弓','Nance弓','横腭杆','种植体支抗','平导','斜导','Ⅱ类牵引','Ⅲ类牵引','其他'].map(v=>`<button class="pill sm ${(plan.specialDesign||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.regular_ortho.specialDesign,'${v}')">${v}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (pathKey === 'ortho_surgery') {
+    mainHtml = `
+      <div class="form-section">
+        <div class="form-sec-title">正畸正颌联合治疗</div>
+        <div class="field-row"><div class="field-label req">决策理由</div><div class="pill-group">${['骨性畸形程度','牙槽代偿空间'].map(v=>`<button class="pill sm ${(plan.decisionReasons||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.ortho_surgery.decisionReasons,'${v}')">${v}</button>`).join('')}</div></div>
+        <div class="field-row"><div class="field-label req">手术模式</div><div class="pill-group">${['传统正畸正颌联合治疗','早期手术模式','手术优先模式'].map(v=>`<button class="pill sm ${plan.surgeryMode===v?'active':''}" ${dis} onclick="expertDraft.plans.ortho_surgery.surgeryMode='${v}';render()">${v}</button>`).join('')}</div></div>
+        <div class="field-row"><div class="field-label req">手术部位</div><div class="pill-group">${['上颌手术','下颌手术'].map(v=>`<button class="pill sm ${(plan.sites||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.ortho_surgery.sites,'${v}')">${v}</button>`).join('')}</div></div>
+        ${(plan.sites||[]).includes('上颌手术') ? `<div class="sub-block"><div class="field-row"><div class="field-label" style="width:68px;">上颌术式</div><div class="pill-group">${['Le Fort I型截骨术','Le Fort I型分块截骨术','其他'].map(v=>`<button class="pill sm ${(plan.maxillaProcs||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.ortho_surgery.maxillaProcs,'${v}')">${v}</button>`).join('')}</div></div></div>` : ''}
+        ${(plan.sites||[]).includes('下颌手术') ? `<div class="sub-block"><div class="field-row"><div class="field-label" style="width:68px;">下颌术式</div><div class="pill-group">${['双侧下颌支矢状劈开截骨术','根尖下截骨','颏成型手术','其他'].map(v=>`<button class="pill sm ${(plan.mandibleProcs||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.ortho_surgery.mandibleProcs,'${v}')">${v}</button>`).join('')}</div></div></div>` : ''}
+        <div class="field-row" style="margin-top:12px;"><div class="field-label">术前正畸设计</div>
+          <div class="pill-group">
+            <button class="pill sm ${plan.preOpStrategy==='extract'?'active':''}" ${dis} onclick="expertDraft.plans.ortho_surgery.preOpStrategy='extract';render()">拔牙</button>
+            <button class="pill sm ${plan.preOpStrategy==='non_extract'?'active':''}" ${dis} onclick="expertDraft.plans.ortho_surgery.preOpStrategy='non_extract';render()">不拔牙</button>
+            <button class="pill sm ${plan.preOpStrategy==='skip'?'active':''}" ${dis} onclick="expertDraft.plans.ortho_surgery.preOpStrategy='skip';render()">无术前正畸</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (pathKey === 'early_ortho') {
+    mainHtml = `
+      <div class="form-section">
+        <div class="form-sec-title">早期正畸治疗</div>
+        <div class="pill-group">
+          ${['生长改良','不良习惯','牙性畸形'].map(m=>`<button class="pill ${(plan.earlyModules||[]).includes(m)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.early_ortho.earlyModules,'${m}')">${m}</button>`).join('')}
+        </div>
+        ${(plan.earlyModules||[]).includes('生长改良') ? `
+          <div class="sub-block-full">
+            <div class="pill-group" style="margin-bottom:8px;">
+              <button class="pill sm ${plan.skeletalType==='class2'?'active':''}" ${dis} onclick="expertDraft.plans.early_ortho.skeletalType='class2';render()">骨性Ⅱ类</button>
+              <button class="pill sm ${plan.skeletalType==='class3'?'active':''}" ${dis} onclick="expertDraft.plans.early_ortho.skeletalType='class3';render()">骨性Ⅲ类</button>
+            </div>
+            ${plan.skeletalType==='class2' ? `<div class="pill-group">${['口外力','Twin-Block','Frankel-II','Bionator','Activator','其他'].map(v=>`<button class="pill sm ${(plan.class2Methods||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.early_ortho.class2Methods,'${v}')">${v}</button>`).join('')}</div>` : ''}
+            ${plan.skeletalType==='class3' ? `<div class="pill-group">${['前方牵引','Frankel-III','颏兜','其他'].map(v=>`<button class="pill sm ${(plan.class3Methods||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.early_ortho.class3Methods,'${v}')">${v}</button>`).join('')}</div>` : ''}
+          </div>` : ''}
+        ${(plan.earlyModules||[]).includes('不良习惯') ? `<div class="sub-block-full"><div class="pill-group">${['舌刺','舌栅','前庭盾','唇挡','其他'].map(v=>`<button class="pill sm ${(plan.badHabits||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.early_ortho.badHabits,'${v}')">${v}</button>`).join('')}</div></div>` : ''}
+        ${(plan.earlyModules||[]).includes('牙性畸形') ? `<div class="sub-block-full"><div class="pill-group">${['2×4矫治技术','牙合垫舌簧矫治器','间隙保持器','其他'].map(v=>`<button class="pill sm ${(plan.dentalMethods||[]).includes(v)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.early_ortho.dentalMethods,'${v}')">${v}</button>`).join('')}</div></div>` : ''}
+      </div>
+    `;
+  } else {
+    mainHtml = `
+      <div class="form-section">
+        <div class="form-sec-title">暂不治疗</div>
+        <div class="pill-group">
+          ${['选择合适年龄','等待相关牙齿萌出','填写复查时间','其他'].map(m=>`<button class="pill ${(plan.ntItems||[]).includes(m)?'active':''}" ${dis} onclick="toggleArr(expertDraft.plans.no_treatment.ntItems,'${m}')">${m}</button>`).join('')}
+        </div>
+        ${(plan.ntItems||[]).includes('选择合适年龄') ? `<div class="sub-block-full inline-inputs"><span>预计年龄</span><input class="num-input" ${dis} value="${plan.ageMin||''}" oninput="expertDraft.plans.no_treatment.ageMin=this.value"/> ~ <input class="num-input" ${dis} value="${plan.ageMax||''}" oninput="expertDraft.plans.no_treatment.ageMax=this.value"/> 岁</div>` : ''}
+        ${(plan.ntItems||[]).includes('填写复查时间') ? `<div class="sub-block-full inline-inputs"><span>复查间隔</span><input class="num-input" ${dis} value="${plan.followupMinM||''}" oninput="expertDraft.plans.no_treatment.followupMinM=this.value"/> ~ <input class="num-input" ${dis} value="${plan.followupMaxM||''}" oninput="expertDraft.plans.no_treatment.followupMaxM=this.value"/> 个月</div>` : ''}
+      </div>
+    `;
+  }
+
+  const postHtml = pathKey === 'no_treatment' ? '' : `
+    <div class="form-section">
+      <div class="form-sec-title req">正畸后治疗</div>
+      <div class="pill-group">
+        ${['保持','定期复查','牙周治疗','外科治疗','修复治疗','其他','无需正畸后治疗'].map(opt => `
+          <button class="pill ${(plan.postOrtho||[]).includes(opt)?'active':''}" ${dis} onclick="toggleExclusive('${pathKey}','postOrtho','${opt}','无需正畸后治疗')">${opt}</button>
+        `).join('')}
+      </div>
+      ${(plan.postOrtho||[]).includes('保持') ? `<div class="sub-block-full inline-inputs"><span>保持器设计</span><input style="flex:1;padding:5px 8px;" ${dis} placeholder="选填" value="${plan.retentionNote||''}" oninput="expertDraft.plans['${pathKey}'].retentionNote=this.value" /></div>` : ''}
+      ${(plan.postOrtho||[]).includes('定期复查') ? `<div class="sub-block-full inline-inputs"><input class="num-input" ${dis} value="${plan.followupYears||''}" oninput="expertDraft.plans['${pathKey}'].followupYears=this.value" /><span>年复查</span></div>` : ''}
+    </div>
+  `;
+
+  return preHtml + mainHtml + postHtml;
+}
+
+function renderToothChart(selected, ro) {
+  const isDec = expertDraft.toothMode === 'deciduous';
+  const up = isDec ? ['55','54','53','52','51','61','62','63','64','65'] : ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
+  const lo = isDec ? ['85','84','83','82','81','71','72','73','74','75'] : ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
+  const click = t => ro ? '' : `onclick="toggleArr(expertDraft.plans.regular_ortho.extractTeeth,'${t}')"`;
+  return `
+    <div class="tooth-chart">
+      <div class="tooth-row ${isDec?'deciduous':''}">${up.map(t=>`<div class="tooth-cell ${selected.includes(t)?'selected':''}" ${click(t)}>${t}</div>`).join('')}</div>
+      <div style="height:1px;background:#444658;margin:5px 0;"></div>
+      <div class="tooth-row ${isDec?'deciduous':''}">${lo.map(t=>`<div class="tooth-cell ${selected.includes(t)?'selected':''}" ${click(t)}>${t}</div>`).join('')}</div>
+    </div>
+  `;
+}
+
+function saveExpertPlan(isSubmit) {
+  const c = getCase(expertDraft.caseId);
+  if (isSubmit && expertDraft.selectedPaths.includes('regular_ortho')) {
+    const reg = expertDraft.plans.regular_ortho;
+    if (!reg.strategy || !reg.decisionReasons.length) {
+      toast('请完善必填项');
+      return;
+    }
+  }
+  const saved = JSON.parse(JSON.stringify(expertDraft));
+  saved.status = isSubmit ? 'submitted' : 'draft';
+  if (isSubmit) saved.submittedAt = nowStr();
+  c.expertPlans[state.role] = saved;
+  recomputeStatus(c);
+  toast(isSubmit ? '提交成功' : '暂存成功');
+  state.view = 'list';
+  render();
+}
+
+/* ==================== 管理员抽屉（对齐截图 11 样式） ==================== */
+function openDrawer(caseId, tab = 'detail') { state.drawerCaseId = caseId; state.drawerTab = tab; render(); }
+
+function renderDrawer() {
+  if (!state.drawerCaseId) return '';
+  const c = getCase(state.drawerCaseId);
+  return `
+    <div class="drawer-mask" onclick="if(event.target===this){state.drawerCaseId=null;render();}">
+      <div class="drawer">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-title">收录病例详情</div>
+            <div class="drawer-sub">收录病例号：${c.id}</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            ${c.auditStatus === 'pending' ? `
+              <button class="btn btn-pill" onclick="openRejectModal('${c.id}')">不合格</button>
+              <button class="btn btn-primary btn-pill" onclick="approveCase('${c.id}')">审核通过</button>
+            ` : ''}
+            ${c.auditStatus === 'approved' && !c.sentToAnnotation ? `
+              <button class="btn btn-primary btn-pill" onclick="state.drawerCaseId=null;sendToAnnotation(['${c.id}'])">发送至标注库</button>
+            ` : ''}
+            <button class="btn" style="background:transparent;border:none;font-size:16px;padding:4px 8px;" onclick="state.drawerCaseId=null;render()">×</button>
+          </div>
+        </div>
+
+        <div class="drawer-tabs">
+          <button class="drawer-tab ${state.drawerTab==='detail'?'active':''}" onclick="state.drawerTab='detail';render()">病例详情</button>
+          <button class="drawer-tab ${state.drawerTab==='audit'?'active':''}" onclick="state.drawerTab='audit';render()">审批详情</button>
+          ${c.sentToAnnotation ? `<button class="drawer-tab ${state.drawerTab==='annotations'?'active':''}" onclick="state.drawerTab='annotations';render()">标注方案</button>` : ''}
+        </div>
+
+        <div class="drawer-body">
+          ${state.drawerTab === 'detail' ? `
+            <div class="prob-section">
+              <div class="prob-title">病例简介</div>
+              <div class="prob-row"><span class="prob-k">患者姓名</span><span class="prob-v">${c.patientName}</span></div>
+              <div class="prob-row"><span class="prob-k">性别 / 年龄</span><span class="prob-v">${c.gender} / ${c.age}岁（${c.dentition}）</span></div>
+            </div>
+            ${renderReadonlyProblems(c.problems)}
+            <div class="prob-section">
+              <div class="prob-title">9. 矫治方案</div>
+              <div class="prob-row"><span class="prob-k">矫治类型</span><span class="prob-v">${c.origPlan.type}</span></div>
+              <div class="prob-row"><span class="prob-k">矫治器类型</span><span class="prob-v">${c.origPlan.appliance}</span></div>
+              <div class="prob-row"><span class="prob-k">拔牙选择</span><span class="prob-v">${c.origPlan.extract}</span></div>
+              <div class="prob-row"><span class="prob-k">矫治步骤</span><span class="prob-v">${c.origPlan.step1}</span></div>
+            </div>
+            <div class="prob-section">
+              <div class="prob-title">治疗阶段影像</div>
+              ${renderMediaView(false)}
+            </div>
+          ` : ''}
+
+          ${state.drawerTab === 'audit' ? `
+            ${c.auditLogs.map(l => `
+              <div style="padding:10px 14px;border-left:2px solid var(--primary);margin-bottom:10px;background:#252630;">
+                <div style="display:flex;justify-content:space-between;"><span>${l.action}</span><span class="sub-text">${l.time}</span></div>
+                <div class="sub-text" style="margin-top:4px;">处理人：${l.user}${l.note ? ` ｜ ${l.note}` : ''}</div>
+              </div>
+            `).join('')}
+          ` : ''}
+
+          ${state.drawerTab === 'annotations' ? renderAdminAnnotationDiff(c) : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function approveCase(caseId) {
+  const c = getCase(caseId);
+  c.auditStatus = 'approved';
+  c.auditLogs.unshift({ time: nowStr(), user: '管理员', action: '审核通过', note: '' });
+  state.drawerCaseId = null; state.adminTab = 'library';
+  toast('审核通过');
+  render();
+}
+
+function renderAdminAnnotationDiff(c) {
+  if (!c.assignedExperts.length) {
+    return `<div style="padding:36px;text-align:center;color:var(--text-muted);">暂未分配专家</div>`;
+  }
+  return c.assignedExperts.map(eid => {
+    const ep = c.expertPlans[eid];
+    const ok = ep && ep.status === 'submitted';
+    return `
+      <div class="plan-card">
+        <div class="plan-card-head">
+          <strong>${getExpertName(eid)}</strong>
+          <span class="sub-text" style="${ok?'color:var(--success);':''}">${ok ? `已提交 ${ep.submittedAt}` : '未提交'}</span>
+        </div>
+        ${ok ? `<div style="white-space:pre-line;color:var(--text-sub);font-size:12.5px;">${formatPlanSummary(ep)}</div>` : `<div class="sub-text">-</div>`}
+      </div>
+    `;
+  }).join('');
+}
+
+/* ==================== 弹窗 ==================== */
+function openRejectModal(caseId) { state.modal = { type: 'reject', caseId }; render(); }
+function openAssignModal(caseIds) { state.modal = { type: 'assign', caseIds: [...caseIds], picked: [] }; render(); }
+function openToolModal(title) { state.modal = { type: 'tool', title }; render(); }
+function openPlanPreview() { state.modal = { type: 'preview' }; render(); }
+
+function renderModal() {
+  if (!state.modal) return '';
+  const m = state.modal;
+  if (m.type === 'reject') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal">
+          <div class="modal-head"><span>退回原因</span><button class="btn" style="background:transparent;border:none;" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body">
+            <textarea id="rejectInput" style="width:100%;height:110px;padding:10px;" placeholder="请输入退回原因"></textarea>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" onclick="state.modal=null;render()">取消</button>
+            <button class="btn btn-primary" onclick="confirmReject()">确定</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'assign') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal">
+          <div class="modal-head"><span>分配专家（已选 ${m.caseIds.length} 例）</span><button class="btn" style="background:transparent;border:none;" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body">
+            ${EXPERTS.map(e => {
+              const picked = m.picked.includes(e.id);
+              return `
+                <div class="expert-row ${picked?'picked':''}" onclick="togglePickExpert('${e.id}')">
+                  <div><div>${e.name}</div><div class="sub-text">${e.dept}</div></div>
+                  <input type="checkbox" ${picked?'checked':''} />
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="modal-foot">
+            <button class="btn" onclick="state.modal=null;render()">取消</button>
+            <button class="btn btn-primary" ${!m.picked.length?'disabled':''} onclick="confirmAssign()">确定</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'tool') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal" style="width:640px;">
+          <div class="modal-head"><span>${m.title}</span><button class="btn" style="background:transparent;border:none;" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body" style="height:300px;background:#181920;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">${m.title}</div>
+          <div class="modal-foot"><button class="btn btn-primary" onclick="state.modal=null;render()">关闭</button></div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'preview') {
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal" style="width:580px;">
+          <div class="modal-head"><span>方案预览</span><button class="btn" style="background:transparent;border:none;" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body"><pre style="white-space:pre-wrap;font-family:inherit;line-height:1.7;color:var(--text-main);">${formatPlanSummary(expertDraft)}</pre></div>
+          <div class="modal-foot"><button class="btn btn-primary" onclick="state.modal=null;render()">关闭</button></div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function confirmReject() {
+  const val = (document.getElementById('rejectInput').value || '').trim();
+  if (!val) { toast('请填写退回原因'); return; }
+  const c = getCase(state.modal.caseId);
+  c.auditStatus = 'rejected';
+  c.auditLogs.unshift({ time: nowStr(), user: '管理员', action: '已退回', note: val });
+  state.modal = null; state.drawerCaseId = null;
+  toast('已退回');
+  render();
+}
+function togglePickExpert(eid) {
+  const arr = state.modal.picked;
+  const i = arr.indexOf(eid);
+  if (i >= 0) arr.splice(i, 1); else arr.push(eid);
+  render();
+}
+function confirmAssign() {
+  const { caseIds, picked } = state.modal;
+  caseIds.forEach(cid => {
+    const c = getCase(cid);
+    picked.forEach(eid => { if (!c.assignedExperts.includes(eid)) c.assignedExperts.push(eid); });
+    recomputeStatus(c);
+  });
+  state.modal = null; state.selectedAnnoIds = [];
+  toast('分配成功');
+  render();
+}
+
+function formatPlanSummary(draft) {
+  const map = { regular_ortho: '常规正畸治疗', ortho_surgery: '正畸正颌联合治疗', early_ortho: '早期正畸治疗', no_treatment: '暂不治疗' };
+  return draft.selectedPaths.map((k, idx) => {
+    const p = draft.plans[k];
+    const lines = [`${map[k]}`, `正畸前治疗：${(p.preOrtho||[]).join('、') || '-'}`];
+    if (k === 'regular_ortho') {
+      lines.push(`获得间隙方法：${p.strategy==='extract'?'拔牙':(p.strategy==='non_extract'?'不拔牙':'-')}`);
+      if ((p.decisionReasons||[]).length) lines.push(`决策理由：${p.decisionReasons.join('、')}`);
+      if (p.strategy === 'extract') {
+        lines.push(`拔除牙位：${(p.extractTeeth||[]).join('、') || '-'}；支抗：上颌${p.anchorageU||'-'} / 下颌${p.anchorageL||'-'}`);
+      } else if (p.strategy === 'non_extract') {
+        lines.push(`不拔牙方式：${(p.nonExtractMethods||[]).join('、') || '-'}`);
+      }
+      if ((p.specialDesign||[]).length) lines.push(`特殊设计：${p.specialDesign.join('、')}`);
+    } else if (k === 'ortho_surgery') {
+      lines.push(`手术模式：${p.surgeryMode||'-'}；手术部位：${(p.sites||[]).join('、') || '-'}`);
+    } else if (k === 'early_ortho') {
+      lines.push(`早期矫治：${(p.earlyModules||[]).join('、') || '-'}`);
+    } else {
+      lines.push(`观察措施：${(p.ntItems||[]).join('、') || '-'}`);
+    }
+    if (k !== 'no_treatment') lines.push(`正畸后治疗：${(p.postOrtho||[]).join('、') || '-'}`);
+    return lines.join('\n');
+  }).join('\n\n');
+}
+
+function exportExcelCsv() {
+  const rows = [['病例编号','性别','年龄','牙龄','主诉','矢状骨面型','垂直骨面型','侧貌','标注专家','状态','治疗方案','提交时间']];
+  const targets = state.selectedAnnoIds.length
+    ? state.cases.filter(c => state.selectedAnnoIds.includes(c.id))
+    : state.cases.filter(c => c.sentToAnnotation);
+  targets.forEach(c => {
+    const p = c.problems;
+    const exps = c.assignedExperts.length ? c.assignedExperts : ['未分配'];
+    exps.forEach(eid => {
+      const ep = c.expertPlans[eid];
+      const ok = ep && ep.status === 'submitted';
+      rows.push([
+        c.id, c.gender, c.age, c.dentition, p.chief.join('/'),
+        p.sagittal, p.vertical, p.profile,
+        eid === '未分配' ? '未分配' : getExpertName(eid),
+        ok ? '已提交' : '未提交',
+        ok ? formatPlanSummary(ep).replace(/\n/g, ' | ') : '-',
+        ok ? ep.submittedAt : '-'
+      ]);
+    });
+  });
+  const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `专家标注汇总_${nowStr().slice(0,10)}.csv`;
+  a.click();
+  toast('导出成功');
+}
+
+function bindSplitResizer() {
+  const resizer = document.getElementById('splitResizer');
+  const left = document.getElementById('splitLeft');
+  if (!resizer || !left) return;
+  resizer.onmousedown = () => {
+    const onMove = ev => {
+      const pct = Math.min(65, Math.max(28, (ev.clientX / window.innerWidth) * 100));
+      left.style.width = pct + '%';
+    };
+    const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+}
+
+render();
+</script>
+</body>
+</html>
