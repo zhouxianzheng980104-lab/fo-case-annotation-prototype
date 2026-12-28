@@ -209,6 +209,18 @@
     font-size: 12px; background: rgba(255,255,255,0.06); color: #cfd3e4; margin: 2px 4px 2px 0;
   }
   .chip-done { background: var(--success-soft); color: var(--success); }
+  .chip-x {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 50%; margin-left: 2px;
+    background: transparent; color: var(--text-muted); font-size: 12px; line-height: 1;
+  }
+  .chip-x:hover { background: var(--danger-soft); color: #ff8089; }
+  .btn-danger-soft {
+    padding: 3px 10px; border-radius: 5px; font-size: 12px;
+    background: var(--danger-soft); color: #ff8a93; border: 1px solid rgba(240,96,107,0.32);
+  }
+  .btn-danger-soft:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .char-count { font-size: 11px; color: var(--text-muted); text-align: right; margin-top: 3px; width: 100%; }
 
   /* Hover 气泡 */
   .hover-wrap { position: relative; display: inline-block; }
@@ -993,9 +1005,12 @@ function renderImagingList() {
 }
 
 function collectFromImaging(patientId) {
-  const p = state.imagingPatients.find(x => x.patientId === patientId);
+  const p = state.imagingPatients.find(x => x.patientId === patientId) || state.imagingPatients[0];
   if (!p) return;
   collectDraft = {
+    mode: 'new',
+    editingCaseId: null,
+    rejectReason: '',
     step: 1,
     patientId: p.patientId,
     patientName: p.name,
@@ -1017,7 +1032,7 @@ function collectFromImaging(patientId) {
     showPdfPane: false,
     sources: {},
     problems: {
-      chief: [],
+      chief: [], chiefOther: '',
       molarL: '', molarR: '',
       crowdU: '', crowdL: '',
       overbite: '', overjet: '',
@@ -1027,17 +1042,142 @@ function collectFromImaging(patientId) {
       missing: '', impacted: '', supernumerary: '', caries: '',
       sagittal: '', vertical: '', chinSym: '',
       profile: '', frontSym: '', gummy: '',
-      tmjL: '', tmjR: '', openType: '', openDeg: '', openDegMm: '',
+      tmjL: [], tmjR: [], openType: '', openDeg: '', openDegMm: '',
       lipHabit: [], tongueHabit: [], thumbHabit: [],
       mouthBreath: '', bruxism: '', unilateralChew: '', otherHabit: '',
       growth: '',
       angle: '', mao: []
     },
-    origPlan: { type: '', appliance: '', extract: '', step1: '' }
+    origPlan: { type: '', appliance: '', extract: '', step1: '', step2: '', step3: '', step4: '', step5: '' }
   };
   state.view = 'collect_wizard';
   state.drawerCaseId = null;
   state.modal = null;
+  render();
+}
+
+function quickStartCollect() {
+  const uncollected = state.imagingPatients.find(p => !p.collected) || state.imagingPatients[0];
+  collectFromImaging(uncollected.patientId);
+}
+
+function openEditCaseWizard(caseId, isResubmit = false) {
+  const c = getCase(caseId);
+  if (!c) return;
+  const stripUnit = v => {
+    if (!v || v === '无') return '';
+    return String(v).replace(/\s*(mm|%)\s*$/i, '').trim();
+  };
+  const parseMid = v => {
+    if (!v || v === '无') return { dir: '', mm: '' };
+    const m = String(v).match(/^(居中|左偏|右偏|缺失)\s*([\d.]*)/);
+    return m ? { dir: m[1], mm: m[2] || '' } : { dir: v, mm: '' };
+  };
+  const toArr = v => Array.isArray(v) ? [...v] : ((!v || v === '无') ? [] : String(v).split('、').filter(Boolean));
+  const midU = parseMid(c.problems.midU);
+  const midL = parseMid(c.problems.midL);
+  const lastReject = (c.auditLogs || []).find(l => l.note);
+  const p = c.problems;
+  collectDraft = {
+    mode: isResubmit ? 'resubmit' : 'edit_private',
+    editingCaseId: c.id,
+    rejectReason: isResubmit && lastReject ? lastReject.note : '',
+    step: 2,
+    patientId: c.patientId,
+    patientName: c.patientName,
+    gender: c.gender,
+    age: c.age,
+    dentition: c.dentition,
+    identity: c.identity || '医生本人',
+    tag: c.tag || '',
+    pastHistory: c.pastHistory || '',
+    allergyHistory: c.allergyHistory || '',
+    familyHistory: c.familyHistory || '',
+    stages: JSON.parse(JSON.stringify(c.stages)),
+    stageIdx: 0,
+    aiRan: true,
+    pdfFile: null,
+    showPdfPane: false,
+    sources: {},
+    problems: {
+      chief: Array.isArray(p.chief) ? p.chief.filter(x => x !== '无') : [],
+      chiefOther: p.chiefOther || '',
+      molarL: p.molarL === '无' ? '' : (p.molarL || ''),
+      molarR: p.molarR === '无' ? '' : (p.molarR || ''),
+      crowdU: stripUnit(p.crowdU),
+      crowdL: stripUnit(p.crowdL),
+      overbite: p.overbite === '无' ? '' : (p.overbite || ''),
+      overjet: stripUnit(p.overjet),
+      midU: midU.dir, midUMm: midU.mm,
+      midL: midL.dir, midLMm: midL.mm,
+      boltonAnt: stripUnit(p.boltonAnt),
+      boltonAll: stripUnit(p.boltonAll),
+      spee: stripUnit(p.spee),
+      hygiene: p.hygiene === '无' ? '' : (p.hygiene || ''),
+      calculus: p.calculus || '',
+      missing: p.missing || '无',
+      impacted: p.impacted || '无',
+      supernumerary: p.supernumerary || '无',
+      caries: p.caries || '无',
+      sagittal: p.sagittal === '无' ? '' : (p.sagittal || ''),
+      vertical: p.vertical === '无' ? '' : (p.vertical || ''),
+      chinSym: p.chinSym === '无' ? '' : (p.chinSym || ''),
+      profile: p.profile === '无' ? '' : (p.profile || ''),
+      frontSym: p.frontSym === '无' ? '' : (p.frontSym || ''),
+      gummy: p.gummy || '',
+      tmjL: toArr(p.tmjL),
+      tmjR: toArr(p.tmjR),
+      openType: p.openType === '无' ? '' : (p.openType || ''),
+      openDeg: p.openDeg && p.openDeg.includes('mm') ? '手动输入' : (p.openDeg === '无' ? '' : (p.openDeg || '')),
+      openDegMm: p.openDeg && p.openDeg.includes('mm') ? stripUnit(p.openDeg) : '',
+      lipHabit: [...(p.lipHabit || [])],
+      tongueHabit: [...(p.tongueHabit || [])],
+      thumbHabit: [...(p.thumbHabit || [])],
+      mouthBreath: p.mouthBreath || '',
+      bruxism: p.bruxism || '',
+      unilateralChew: p.unilateralChew || '',
+      otherHabit: p.otherHabit === '无' ? '' : (p.otherHabit || ''),
+      growth: p.growth === '无' ? '' : (p.growth || ''),
+      angle: p.angle === '无' ? '' : (p.angle || ''),
+      mao: [...(p.mao || [])]
+    },
+    origPlan: {
+      type: c.origPlan.type || '',
+      appliance: c.origPlan.appliance || '',
+      extract: c.origPlan.extract || '无',
+      step1: c.origPlan.step1 || '',
+      step2: c.origPlan.step2 || '',
+      step3: c.origPlan.step3 || '',
+      step4: c.origPlan.step4 || '',
+      step5: c.origPlan.step5 || ''
+    }
+  };
+  state.view = 'collect_wizard';
+  state.drawerCaseId = null;
+  state.modal = null;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleCollectTmj(key, val) {
+  let arr = collectDraft.problems[key] || [];
+  if (val === '基本正常') {
+    arr = arr.includes('基本正常') ? [] : ['基本正常'];
+  } else {
+    arr = arr.filter(x => x !== '基本正常');
+    if (arr.includes(val)) arr = arr.filter(x => x !== val);
+    else arr.push(val);
+  }
+  collectDraft.problems[key] = arr;
+  collectDraft.sources[key] = 'manual';
+  render();
+}
+
+function addCollectStage() {
+  const names = collectDraft.stages.map(s => s.name);
+  const nextName = !names.includes('治疗后') ? '治疗后' : (!names.includes('治疗中') ? '治疗中' : `复诊阶段${collectDraft.stages.length}`);
+  collectDraft.stages.push({ name: nextName, date: nowStr().slice(0, 10) });
+  collectDraft.stageIdx = collectDraft.stages.length - 1;
   render();
 }
 
@@ -1072,8 +1212,8 @@ const COLLECT_OCR_FIELDS = [
   { key: 'chinSym', module: '3. 骨性问题', label: '颏部对称性', value: '基本对称' },
   { key: 'frontSym', module: '4. 软组织问题', label: '正貌', value: '基本对称' },
   { key: 'gummy', module: '4. 软组织问题', label: '露龈笑', value: '有' },
-  { key: 'tmjL', module: '5. 颞下颌关节', label: '左侧 TMJ', value: '基本正常' },
-  { key: 'tmjR', module: '5. 颞下颌关节', label: '右侧 TMJ', value: '弹响' },
+  { key: 'tmjL', module: '5. 颞下颌关节', label: '左侧 TMJ', value: ['基本正常'] },
+  { key: 'tmjR', module: '5. 颞下颌关节', label: '右侧 TMJ', value: ['弹响'] },
   { key: 'openType', module: '5. 颞下颌关节', label: '开口型', value: '↓' },
   { key: 'openDeg', module: '5. 颞下颌关节', label: '开口度', value: '正常' },
   { key: 'lipHabit', module: '6. 功能问题', label: '唇习惯', value: ['开唇露齿'] },
@@ -1144,8 +1284,11 @@ function setCollectPlanField(planKey, val) {
 function formatCollectProblemsForSave(p) {
   const withUnit = (v, u) => v ? (String(v).includes(u) ? String(v) : `${v} ${u}`) : '无';
   const fmtMid = (dir, mm) => !dir ? '无' : ((dir === '左偏' || dir === '右偏') && mm ? `${dir} ${mm} mm` : dir);
+  const fmtTmj = v => Array.isArray(v) ? (v.length ? v.join('、') : '无') : (v || '无');
+  const chiefList = (p.chief || []).map(x => (x === '其他' && p.chiefOther) ? `其他（${p.chiefOther}）` : x);
   return {
-    chief: p.chief.length ? [...p.chief] : ['无'],
+    chief: chiefList.length ? chiefList : ['无'],
+    chiefOther: p.chiefOther || '',
     molarL: p.molarL || '无', molarR: p.molarR || '无',
     crowdU: withUnit(p.crowdU, 'mm'), crowdL: withUnit(p.crowdL, 'mm'),
     overbite: p.overbite || '无', overjet: withUnit(p.overjet, 'mm'),
@@ -1157,7 +1300,7 @@ function formatCollectProblemsForSave(p) {
     supernumerary: p.supernumerary || '无', caries: p.caries || '无',
     sagittal: p.sagittal || '无', vertical: p.vertical || '无', chinSym: p.chinSym || '无',
     profile: p.profile || '无', frontSym: p.frontSym || '无', gummy: p.gummy || '无',
-    tmjL: p.tmjL || '无', tmjR: p.tmjR || '无',
+    tmjL: fmtTmj(p.tmjL), tmjR: fmtTmj(p.tmjR),
     openType: p.openType || '无', openDeg: p.openDeg === '手动输入' && p.openDegMm ? `${p.openDegMm} mm` : (p.openDeg || '无'),
     lipHabit: [...(p.lipHabit || [])], tongueHabit: [...(p.tongueHabit || [])], thumbHabit: [...(p.thumbHabit || [])],
     mouthBreath: p.mouthBreath || '无', bruxism: p.bruxism || '无',
@@ -1170,10 +1313,51 @@ function formatCollectProblemsForSave(p) {
 function submitCollectWizard(targetLibrary) {
   const d = collectDraft;
   if (!d) return;
+  const isShared = targetLibrary === 'shared';
+  const savedProblems = formatCollectProblemsForSave(d.problems);
+  const savedPlan = {
+    type: d.origPlan.type || '恒牙列矫治',
+    appliance: d.origPlan.appliance || '固定矫治器',
+    extract: d.origPlan.extract || '无',
+    step1: d.origPlan.step1 || '按诊断计划排齐整平并调整咬合。',
+    step2: d.origPlan.step2 || '',
+    step3: d.origPlan.step3 || '',
+    step4: d.origPlan.step4 || '',
+    step5: d.origPlan.step5 || ''
+  };
+
+  if (d.editingCaseId) {
+    const c = getCase(d.editingCaseId);
+    if (c) {
+      c.identity = d.identity;
+      c.tag = d.tag || '';
+      c.pastHistory = d.pastHistory || '无';
+      c.allergyHistory = d.allergyHistory || '无';
+      c.familyHistory = d.familyHistory || '无';
+      c.stages = JSON.parse(JSON.stringify(d.stages));
+      c.problems = savedProblems;
+      c.origPlan = savedPlan;
+      c.time = nowStr().slice(0, 10);
+      if (isShared) {
+        c.libraryType = 'shared';
+        c.auditStatus = 'pending';
+        c.shareScope = '管理员共享';
+        c.auditLogs = c.auditLogs || [];
+        c.auditLogs.unshift({ time: nowStr(), user: '主治医生', action: d.mode === 'resubmit' ? '修改重提' : '共享至共有病例库', note: '' });
+      }
+    }
+    collectDraft = null;
+    state.view = 'list';
+    state.topNav = 'library';
+    if (state.role === 'doctor') state.doctorTab = isShared ? 'shared_mine' : 'private';
+    toast(isShared ? '已提交至共有病例库审核' : '个人病例修改已保存');
+    render();
+    return;
+  }
+
   const p = state.imagingPatients.find(x => x.patientId === d.patientId);
   if (p) p.collected = true;
   const newId = '2026-000' + String(110 + state.cases.length);
-  const isShared = targetLibrary === 'shared';
   state.cases.unshift({
     id: newId, patientName: d.patientName, patientId: d.patientId,
     gender: d.gender, age: d.age, dentition: d.dentition,
@@ -1185,13 +1369,8 @@ function submitCollectWizard(targetLibrary) {
     shareScope: isShared ? '管理员共享' : '个人私有',
     time: nowStr().slice(0, 10),
     sentToAnnotation: false, assignedExperts: [], annotationStatus: 'none',
-    problems: formatCollectProblemsForSave(d.problems),
-    origPlan: {
-      type: d.origPlan.type || '恒牙列矫治',
-      appliance: d.origPlan.appliance || '固定矫治器',
-      extract: d.origPlan.extract || '无',
-      step1: d.origPlan.step1 || '按诊断计划排齐整平并调整咬合。'
-    },
+    problems: savedProblems,
+    origPlan: savedPlan,
     auditLogs: isShared ? [{ time: nowStr(), user: '主治医生', action: '提交至共有病例库', note: '' }] : [],
     expertPlans: {}
   });
@@ -1366,28 +1545,44 @@ function renderCollectWizard() {
         </div>
         <div class="c-row">
           <div class="c-label req">既往史</div>
-          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.pastHistory=this.value">${d.pastHistory}</textarea></div>
+          <div class="c-ctrl" style="flex-direction:column;gap:0;">
+            <textarea maxlength="300" style="width:100%;height:62px;padding:8px 10px;" placeholder="请输入" oninput="collectDraft.pastHistory=this.value" onblur="render()">${d.pastHistory}</textarea>
+            <div class="char-count">${(d.pastHistory||'').length} / 300</div>
+          </div>
         </div>
         <div class="c-row">
           <div class="c-label req">过敏史</div>
-          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.allergyHistory=this.value">${d.allergyHistory}</textarea></div>
+          <div class="c-ctrl" style="flex-direction:column;gap:0;">
+            <textarea maxlength="300" style="width:100%;height:62px;padding:8px 10px;" placeholder="请输入" oninput="collectDraft.allergyHistory=this.value" onblur="render()">${d.allergyHistory}</textarea>
+            <div class="char-count">${(d.allergyHistory||'').length} / 300</div>
+          </div>
         </div>
         <div class="c-row">
           <div class="c-label req">家族史</div>
-          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.familyHistory=this.value">${d.familyHistory}</textarea></div>
+          <div class="c-ctrl" style="flex-direction:column;gap:0;">
+            <textarea maxlength="300" style="width:100%;height:62px;padding:8px 10px;" placeholder="请输入" oninput="collectDraft.familyHistory=this.value" onblur="render()">${d.familyHistory}</textarea>
+            <div class="char-count">${(d.familyHistory||'').length} / 300</div>
+          </div>
         </div>
       </div>
 
       <div class="c-section">
         <div class="c-sec-title" style="justify-content:space-between;">
-          <span>治疗阶段影像（已自动关联云端阶段数据）</span>
+          <span>治疗阶段<span class="sub-text" style="font-weight:400;margin-left:8px;">（至少上传两个治疗阶段数据）</span></span>
           <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="addCollectStage()">+ 添加阶段</button>
             <button class="btn" onclick="toast('已同步云端影像')">云端导入</button>
             <button class="btn" onclick="toast('选择本地影像文件')">本地导入</button>
           </div>
         </div>
-        <div class="stage-bar">
-          ${d.stages.map((s, idx) => `<button class="stage-btn ${idx===d.stageIdx?'active':''}" onclick="collectDraft.stageIdx=${idx};render()">${s.name} · ${s.date}</button>`).join('')}
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div class="stage-bar" style="margin-bottom:0;">
+            ${d.stages.map((s, idx) => `<button class="stage-btn ${idx===d.stageIdx?'active':''}" onclick="collectDraft.stageIdx=${idx};render()">${s.name}</button>`).join('')}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="sub-text">阶段日期</span>
+            <input type="date" style="padding:4px 10px;" value="${(d.stages[d.stageIdx]||d.stages[0]).date}" onchange="collectDraft.stages[collectDraft.stageIdx].date=this.value;render()" />
+          </div>
         </div>
         ${renderStageMediaGrid(d.stages[d.stageIdx] || d.stages[0], false, false)}
       </div>
@@ -1395,6 +1590,11 @@ function renderCollectWizard() {
   } else if (d.step === 2) {
     const st = countCollectStats();
     bodyHtml = `
+      ${d.rejectReason ? `
+        <div style="background:var(--danger-soft);border:1px solid rgba(240,96,107,0.35);border-radius:8px;padding:10px 14px;margin-bottom:14px;color:#ffb4ba;font-size:12.5px;">
+          退回原因：${d.rejectReason}
+        </div>
+      ` : ''}
       <div class="assist-bar">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
           <span style="font-size:13px;font-weight:600;color:#fff;">必填项 <span style="color:#c4baff;">${st.filledReq} / ${st.totalReq}</span></span>
@@ -1416,10 +1616,13 @@ function renderCollectWizard() {
       <div class="wizard-split">
         <div class="wizard-main">
           <div class="c-section">
-            <div class="c-sec-title">1. 主诉${srcTag('chief')}</div>
+            <div class="c-sec-title">1. 主诉<span class="sub-text" style="font-weight:400;">（可多选）</span>${srcTag('chief')}</div>
             <div class="c-row">
               <div class="c-label req">患者主诉</div>
-              <div class="c-ctrl">${pillMulti('chief', ['牙不齐','嘴凸','兜齿','脸歪','缺牙','其他'])}</div>
+              <div class="c-ctrl" style="flex-direction:column;align-items:flex-start;">
+                ${pillMulti('chief', ['牙不齐','嘴凸','兜齿','脸歪','缺牙','其他'])}
+                ${(d.problems.chief||[]).includes('其他') ? `<input style="width:360px;padding:6px 10px;margin-top:4px;" placeholder="请输入其他主诉" value="${d.problems.chiefOther||''}" oninput="collectDraft.problems.chiefOther=this.value" />` : ''}
+              </div>
             </div>
           </div>
 
@@ -1479,8 +1682,8 @@ function renderCollectWizard() {
 
           <div class="c-section">
             <div class="c-sec-title">5. 颞下颌关节问题</div>
-            <div class="c-row"><div class="c-label req">左侧 TMJ${srcTag('tmjL')}</div><div class="c-ctrl">${pillSingle('tmjL', ['基本正常','弹响','疼痛'])}</div></div>
-            <div class="c-row"><div class="c-label req">右侧 TMJ${srcTag('tmjR')}</div><div class="c-ctrl">${pillSingle('tmjR', ['基本正常','弹响','疼痛'])}</div></div>
+            <div class="c-row"><div class="c-label req">左侧 TMJ${srcTag('tmjL')}</div><div class="c-ctrl"><div class="pill-group">${['基本正常','弹响','疼痛'].map(o => `<button class="pill sm ${(d.problems.tmjL||[]).includes(o)?'active':''}" onclick="toggleCollectTmj('tmjL','${o}')">${o}</button>`).join('')}</div></div></div>
+            <div class="c-row"><div class="c-label req">右侧 TMJ${srcTag('tmjR')}</div><div class="c-ctrl"><div class="pill-group">${['基本正常','弹响','疼痛'].map(o => `<button class="pill sm ${(d.problems.tmjR||[]).includes(o)?'active':''}" onclick="toggleCollectTmj('tmjR','${o}')">${o}</button>`).join('')}</div></div></div>
             <div class="c-row"><div class="c-label req">开口型${srcTag('openType')}</div><div class="c-ctrl">${pillSingle('openType', ['↓','↘','↙'])}</div></div>
             <div class="c-row">
               <div class="c-label req">开口度${srcTag('openDeg')}</div>
@@ -1492,14 +1695,20 @@ function renderCollectWizard() {
           </div>
 
           <div class="c-section">
-            <div class="c-sec-title">6. 功能问题</div>
+            <div class="c-sec-title">6. 功能问题<span class="sub-text" style="font-weight:400;">（可多选，可不选）</span></div>
             <div class="c-row"><div class="c-label">唇习惯${srcTag('lipHabit')}</div><div class="c-ctrl">${pillMulti('lipHabit', ['开唇露齿','咬上唇习惯','咬下唇习惯'])}</div></div>
             <div class="c-row"><div class="c-label">舌习惯${srcTag('tongueHabit')}</div><div class="c-ctrl">${pillMulti('tongueHabit', ['吞咽异常','吐舌习惯'])}</div></div>
             <div class="c-row"><div class="c-label">吮指${srcTag('thumbHabit')}</div><div class="c-ctrl">${pillMulti('thumbHabit', ['拇指','其他'])}</div></div>
             <div class="c-row"><div class="c-label">口呼吸${srcTag('mouthBreath')}</div><div class="c-ctrl">${pillSingle('mouthBreath', ['有','无'])}</div></div>
             <div class="c-row"><div class="c-label">夜磨牙${srcTag('bruxism')}</div><div class="c-ctrl">${pillSingle('bruxism', ['有','无'])}</div></div>
             <div class="c-row"><div class="c-label">偏侧咀嚼${srcTag('unilateralChew')}</div><div class="c-ctrl">${pillSingle('unilateralChew', ['有','无'])}</div></div>
-            <div class="c-row"><div class="c-label">其他不良习惯</div><div class="c-ctrl"><input style="width:100%;padding:6px 10px;" placeholder="选填" value="${d.problems.otherHabit}" oninput="setCollectInput('otherHabit',this.value)" /></div></div>
+            <div class="c-row">
+              <div class="c-label">其他不良习惯</div>
+              <div class="c-ctrl" style="flex-direction:column;gap:0;">
+                <textarea maxlength="300" style="width:100%;height:62px;padding:8px 10px;" placeholder="请输入" oninput="setCollectInput('otherHabit',this.value)" onblur="render()">${d.problems.otherHabit}</textarea>
+                <div class="char-count">${(d.problems.otherHabit||'').length} / 300</div>
+              </div>
+            </div>
           </div>
 
           <div class="c-section">
@@ -1527,9 +1736,16 @@ function renderCollectWizard() {
                 <button class="pill sm ${d.origPlan.extract && d.origPlan.extract!=='无'?'active':''}" onclick="openCollectToothModal('extract','拔牙牙位',true)">${d.origPlan.extract && d.origPlan.extract!=='无' ? `牙位：${d.origPlan.extract}` : '选择牙位'}</button>
               </div>
             </div></div>
-            <div class="c-row"><div class="c-label req">矫治步骤 1${srcTag('plan_step1')}</div><div class="c-ctrl">
-              <textarea style="width:100%;height:74px;padding:8px 10px;" placeholder="请输入矫治步骤" oninput="collectDraft.origPlan.step1=this.value;collectDraft.sources.plan_step1='manual'">${d.origPlan.step1}</textarea>
-            </div></div>
+            <div class="c-sub-title">矫治步骤</div>
+            ${[1,2,3,4,5].map(n => `
+              <div class="c-row">
+                <div class="c-label ${n===1?'req':''}">${n}.${n===1 ? srcTag('plan_step1') : ''}</div>
+                <div class="c-ctrl" style="flex-direction:column;gap:0;">
+                  <textarea maxlength="300" style="width:100%;height:56px;padding:8px 10px;" placeholder="请输入" oninput="collectDraft.origPlan.step${n}=this.value;collectDraft.sources.plan_step${n}='manual'" onblur="render()">${d.origPlan['step'+n]||''}</textarea>
+                  <div class="char-count">${(d.origPlan['step'+n]||'').length} / 300</div>
+                </div>
+              </div>
+            `).join('')}
           </div>
         </div>
 
@@ -1587,7 +1803,10 @@ function renderCollectWizard() {
 
       <div class="c-section">
         <div class="c-sec-title">治疗阶段影像（${d.stages.length} 个阶段）</div>
-        ${renderStageMediaGrid(d.stages[0], false, false)}
+        <div class="stage-bar">
+          ${d.stages.map((s, idx) => `<button class="stage-btn ${idx===d.stageIdx?'active':''}" onclick="collectDraft.stageIdx=${idx};render()">${s.name} · ${s.date}</button>`).join('')}
+        </div>
+        ${renderStageMediaGrid(d.stages[d.stageIdx] || d.stages[0], false, false)}
       </div>
 
       <div class="c-section">
@@ -1604,7 +1823,7 @@ function renderCollectWizard() {
           <div class="prob-cell"><span class="prob-k">矫治类型</span><span class="prob-v">${d.origPlan.type || '未填写'}</span></div>
           <div class="prob-cell"><span class="prob-k">矫治器类型</span><span class="prob-v">${d.origPlan.appliance || '未填写'}</span></div>
           <div class="prob-cell span-2"><span class="prob-k">拔牙选择</span><span class="prob-v">${d.origPlan.extract || '无'}</span></div>
-          <div class="prob-cell span-2"><span class="prob-k">矫治步骤</span><span class="prob-v" style="text-align:left;">${d.origPlan.step1 || '未填写'}</span></div>
+          <div class="prob-cell span-2"><span class="prob-k">矫治步骤</span><span class="prob-v" style="text-align:left;white-space:pre-line;">${[1,2,3,4,5].map(n => d.origPlan['step'+n] ? `${n}. ${d.origPlan['step'+n]}` : '').filter(Boolean).join('\n') || '未填写'}</span></div>
         </div>
       </div>
     `;
@@ -1636,10 +1855,12 @@ function renderCollectWizard() {
         <div class="sub-text">${d.patientName} · ${d.patientId}</div>
         <div style="display:flex;gap:10px;">
           ${d.step > 1 ? `<button class="btn" onclick="goCollectStep(${d.step - 1})">上一步</button>` : ''}
-          ${d.step < 3 ? `<button class="btn btn-primary" onclick="goCollectStep(${d.step + 1})">下一步</button>` : `
-            <button class="btn" onclick="submitCollectWizard('private')">保存至个人病例</button>
-            <button class="btn btn-primary" onclick="submitCollectWizard('shared')">提交至共有病例库</button>
-          `}
+          ${d.step < 3 ? `<button class="btn btn-primary" onclick="goCollectStep(${d.step + 1})">下一步</button>` : (
+            d.mode === 'resubmit'
+              ? `<button class="btn btn-primary" onclick="submitCollectWizard('shared')">重新提交审核</button>`
+              : `<button class="btn" onclick="submitCollectWizard('private')">${d.mode==='edit_private'?'保存个人修改':'保存至个人病例'}</button>
+                 <button class="btn btn-primary" onclick="submitCollectWizard('shared')">提交至共有病例库</button>`
+          )}
         </div>
       </div>
     </div>
@@ -1677,7 +1898,10 @@ function renderDoctorLibrary() {
           <button class="sub-tab ${state.doctorTab==='shared_mine'?'active':''}" onclick="state.doctorTab='shared_mine';render()">共有库提交 <span class="tab-num">${sharedMine.length}</span></button>
           <button class="sub-tab ${state.doctorTab==='public'?'active':''}" onclick="state.doctorTab='public';render()">全科共享 <span class="tab-num">${publicList.length}</span></button>
         </div>
-        <button class="btn btn-primary btn-pill" onclick="state.topNav='imaging';render()">+ 去影像数据收录</button>
+        <div style="display:flex;gap:8px;padding-bottom:8px;">
+          <button class="btn" onclick="state.topNav='imaging';render()">影像数据</button>
+          <button class="btn btn-primary btn-pill" onclick="quickStartCollect()">+ 收录病例</button>
+        </div>
       </div>
 
       <div class="toolbar">
@@ -1720,8 +1944,9 @@ function renderDoctorLibrary() {
                   <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button class="btn-row" onclick="openDrawer('${c.id}','detail')">查看病例</button>
+                      ${state.doctorTab==='private' ? `<button class="btn-row" onclick="openEditCaseWizard('${c.id}', false)">编辑</button>` : ''}
                       ${state.doctorTab==='private' ? `<button class="btn-row btn-row-primary" onclick="openShareConfirmModal('${c.id}')">共享至共有库</button>` : ''}
-                      ${state.doctorTab==='shared_mine' && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="resubmitCase('${c.id}')">修改重提</button>` : ''}
+                      ${state.doctorTab==='shared_mine' && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="openEditCaseWizard('${c.id}', true)">修改重提</button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -1972,7 +2197,7 @@ function renderAnnotationTable(list) {
                 ${c.assignedExperts.length
                   ? c.assignedExperts.map(e => {
                       const ok = c.expertPlans[e] && c.expertPlans[e].status === 'submitted';
-                      return `<span class="chip ${ok?'chip-done':''}">${getExpertName(e)}</span>`;
+                      return `<span class="chip ${ok?'chip-done':''}">${getExpertName(e)}${!ok ? `<button class="chip-x" title="移除分配" onclick="removeSingleExpert('${c.id}','${e}')">×</button>` : ''}</span>`;
                     }).join('')
                   : '<span class="sub-text">-</span>'}
               </td>
@@ -2533,10 +2758,11 @@ function renderDrawer() {
               <button class="btn btn-primary btn-pill" onclick="state.drawerCaseId=null;sendToAnnotation(['${c.id}'])">发送至标注</button>
             ` : ''}
             ${!isAdmin && c.libraryType === 'private' && c.isMine ? `
+              <button class="btn btn-pill" onclick="openEditCaseWizard('${c.id}', false)">编辑</button>
               <button class="btn btn-primary btn-pill" onclick="openShareConfirmModal('${c.id}')">共享至共有库</button>
             ` : ''}
             ${!isAdmin && c.libraryType === 'shared' && c.auditStatus === 'rejected' && c.isMine ? `
-              <button class="btn btn-primary btn-pill" onclick="resubmitCase('${c.id}')">修改重提</button>
+              <button class="btn btn-primary btn-pill" onclick="openEditCaseWizard('${c.id}', true)">修改重提</button>
             ` : ''}
             <button class="icon-btn" style="font-size:18px;" onclick="state.drawerCaseId=null;render()">×</button>
           </div>
@@ -2594,7 +2820,7 @@ function renderDrawer() {
                   <div class="prob-cell"><span class="prob-k">矫治类型</span><span class="prob-v">${c.origPlan.type}</span></div>
                   <div class="prob-cell"><span class="prob-k">矫治器类型</span><span class="prob-v">${c.origPlan.appliance}</span></div>
                   <div class="prob-cell span-2"><span class="prob-k">拔牙选择</span><span class="prob-v">${c.origPlan.extract}</span></div>
-                  <div class="prob-cell span-2"><span class="prob-k">矫治步骤</span><span class="prob-v" style="text-align:left;">${c.origPlan.step1}</span></div>
+                  <div class="prob-cell span-2"><span class="prob-k">矫治步骤</span><span class="prob-v" style="text-align:left;white-space:pre-line;">${[1,2,3,4,5].map(n => c.origPlan['step'+n] ? `${n}. ${c.origPlan['step'+n]}` : '').filter(Boolean).join('\n') || '无'}</span></div>
                 </div>
               </div>
             </div>
@@ -2650,7 +2876,7 @@ function renderAdminAnnotationDiff(c) {
 
 /* ==================== 9. 弹窗（含已分配专家置灰 + 批量分配去重提示） ==================== */
 function openRejectModal(caseId) { state.modal = { type: 'reject', caseId }; render(); }
-function openAssignModal(caseIds) { state.modal = { type: 'assign', caseIds: [...caseIds], picked: [] }; render(); }
+function openAssignModal(caseIds) { state.modal = { type: 'assign', caseIds: [...caseIds], picked: [], mode: 'add' }; render(); }
 function openToolModal(title) { state.modal = { type: 'tool', title }; render(); }
 function openPlanPreview() { state.modal = { type: 'preview' }; render(); }
 
@@ -2826,17 +3052,50 @@ function renderModal() {
   if (m.type === 'assign') {
     const targetCases = m.caseIds.map(getCase).filter(Boolean);
     const isSingle = targetCases.length === 1;
+    const isRemoveMode = !isSingle && m.mode === 'remove';
     return `
       <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
         <div class="modal">
-          <div class="modal-head"><span>${isSingle ? '分配专家' : `批量分配专家（已选 ${targetCases.length} 例）`}</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-head">
+            <span>${isSingle ? '分配与管理专家' : `批量管理专家（已选 ${targetCases.length} 例）`}</span>
+            <button class="icon-btn" onclick="state.modal=null;render()">×</button>
+          </div>
           <div class="modal-body">
-            ${EXPERTS.map(e => {
+            ${!isSingle ? `
+              <div class="seg-switch" style="margin-bottom:12px;">
+                <button class="seg-btn ${!isRemoveMode?'active':''}" onclick="state.modal.mode='add';state.modal.picked=[];render()">新增分配</button>
+                <button class="seg-btn ${isRemoveMode?'active':''}" onclick="state.modal.mode='remove';state.modal.picked=[];render()">批量移除未标专家</button>
+              </div>
+            ` : ''}
+
+            ${isSingle ? (() => {
+              const c = targetCases[0];
+              return EXPERTS.map(e => {
+                const isAssigned = c.assignedExperts.includes(e.id);
+                const isSubmitted = isAssigned && c.expertPlans[e.id] && c.expertPlans[e.id].status === 'submitted';
+                const picked = m.picked.includes(e.id);
+                return `
+                  <div class="expert-pick ${isAssigned ? 'disabled' : (picked ? 'picked' : '')}" ${isAssigned ? '' : `onclick="togglePickExpert('${e.id}')"`} style="${isAssigned && !isSubmitted ? 'opacity:0.82;cursor:default;' : ''}">
+                    <div>
+                      <div style="font-weight:500;">${e.name}</div>
+                      <div class="sub-text">${e.dept}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      ${isSubmitted
+                        ? `<span class="status-pill st-success" style="font-size:11.5px;padding:2px 8px;">已提交</span>`
+                        : (isAssigned
+                            ? `<span class="expert-state-tag">已分配</span><button class="btn-danger-soft" onclick="event.stopPropagation();removeSingleExpert('${c.id}','${e.id}')">移除</button>`
+                            : `<input type="checkbox" style="pointer-events:none;" ${picked ? 'checked' : ''} />`)}
+                    </div>
+                  </div>
+                `;
+              }).join('');
+            })() : (!isRemoveMode ? EXPERTS.map(e => {
               const assignedCount = targetCases.filter(c => c.assignedExperts.includes(e.id)).length;
               const allAssigned = assignedCount === targetCases.length;
               const someAssigned = !allAssigned && assignedCount > 0;
               const picked = m.picked.includes(e.id);
-              const tagText = allAssigned ? (isSingle ? '已分配' : '全部已分配') : (someAssigned ? `${assignedCount}/${targetCases.length} 例已分配` : '');
+              const tagText = allAssigned ? '全部已分配' : (someAssigned ? `${assignedCount}/${targetCases.length} 例已分配` : '');
               return `
                 <div class="expert-pick ${allAssigned?'disabled':(picked?'picked':'')}" ${allAssigned ? '' : `onclick="togglePickExpert('${e.id}')"`}>
                   <div>
@@ -2845,15 +3104,37 @@ function renderModal() {
                   </div>
                   <div style="display:flex;align-items:center;gap:10px;">
                     ${tagText ? `<span class="expert-state-tag">${tagText}</span>` : ''}
-                    <input type="checkbox" ${allAssigned ? 'checked disabled' : (picked ? 'checked' : '')} />
+                    <input type="checkbox" style="pointer-events:none;" ${allAssigned ? 'checked disabled' : (picked ? 'checked' : '')} />
                   </div>
                 </div>
               `;
-            }).join('')}
+            }).join('') : EXPERTS.map(e => {
+              const removableCount = targetCases.filter(c => c.assignedExperts.includes(e.id) && !(c.expertPlans[e.id] && c.expertPlans[e.id].status === 'submitted')).length;
+              const submittedCount = targetCases.filter(c => c.assignedExperts.includes(e.id) && c.expertPlans[e.id] && c.expertPlans[e.id].status === 'submitted').length;
+              const disabled = removableCount === 0;
+              const picked = m.picked.includes(e.id);
+              const tagText = removableCount > 0
+                ? `${removableCount} 例可移除${submittedCount ? ` / ${submittedCount} 例已提交保留` : ''}`
+                : (submittedCount > 0 ? `${submittedCount} 例已提交不可移除` : '未分配');
+              return `
+                <div class="expert-pick ${disabled?'disabled':(picked?'picked':'')}" ${disabled ? '' : `onclick="togglePickExpert('${e.id}')"`}>
+                  <div>
+                    <div style="font-weight:500;">${e.name}</div>
+                    <div class="sub-text">${e.dept}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="expert-state-tag">${tagText}</span>
+                    <input type="checkbox" style="pointer-events:none;" ${disabled ? 'disabled' : (picked ? 'checked' : '')} />
+                  </div>
+                </div>
+              `;
+            }).join(''))}
           </div>
           <div class="modal-foot">
-            <button class="btn" onclick="state.modal=null;render()">取消</button>
-            <button class="btn btn-primary" ${!m.picked.length?'disabled':''} onclick="confirmAssign()">确定</button>
+            <button class="btn" onclick="state.modal=null;render()">关闭</button>
+            ${!isRemoveMode
+              ? `<button class="btn btn-primary" ${!m.picked.length?'disabled':''} onclick="confirmAssign()">确认新增分配</button>`
+              : `<button class="btn btn-primary" style="background:var(--danger);box-shadow:none;" ${!m.picked.length?'disabled':''} onclick="confirmBatchRemoveExperts()">确认移除</button>`}
           </div>
         </div>
       </div>
@@ -2900,6 +3181,46 @@ function togglePickExpert(eid) {
   if (i >= 0) arr.splice(i, 1); else arr.push(eid);
   render();
 }
+function removeSingleExpert(caseId, eid) {
+  const c = getCase(caseId);
+  if (!c) return;
+  if (c.expertPlans[eid] && c.expertPlans[eid].status === 'submitted') {
+    toast('该专家已提交方案，不可移除');
+    return;
+  }
+  c.assignedExperts = c.assignedExperts.filter(x => x !== eid);
+  delete c.expertPlans[eid];
+  recomputeStatus(c);
+  toast(`已取消 ${getExpertName(eid)} 的分配`);
+  render();
+}
+
+function confirmBatchRemoveExperts() {
+  const { caseIds, picked } = state.modal;
+  let removed = 0, keptSubmitted = 0;
+  caseIds.forEach(cid => {
+    const c = getCase(cid);
+    picked.forEach(eid => {
+      if (!c.assignedExperts.includes(eid)) return;
+      if (c.expertPlans[eid] && c.expertPlans[eid].status === 'submitted') {
+        keptSubmitted++;
+      } else {
+        c.assignedExperts = c.assignedExperts.filter(x => x !== eid);
+        delete c.expertPlans[eid];
+        removed++;
+      }
+    });
+    recomputeStatus(c);
+  });
+  state.modal = null; state.selectedAnnoIds = [];
+  if (keptSubmitted > 0) {
+    toast(`已移除 ${removed} 条未标任务，已保留 ${keptSubmitted} 条已提交任务`);
+  } else {
+    toast(`已移除 ${removed} 条标注任务`);
+  }
+  render();
+}
+
 function confirmAssign() {
   const { caseIds, picked } = state.modal;
   let added = 0, skipped = 0;
