@@ -448,6 +448,130 @@
     padding: 9px 18px; border-radius: 8px; font-size: 13px; z-index: 300;
     box-shadow: 0 10px 28px rgba(0,0,0,.55);
   }
+
+  /* 收录病例 3 步向导 & AI + PDF OCR 协同录入 */
+  .wizard-shell { display: flex; flex-direction: column; min-height: calc(100vh - 54px); }
+  .stepper-bar {
+    background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .stepper-track {
+    display: flex; align-items: center; gap: 0; max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .step-node {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer; flex-shrink: 0; min-width: 96px;
+  }
+  .step-dot {
+    width: 14px; height: 14px; border-radius: 50%; background: #46495c;
+    border: 2px solid #2b2d3a; transition: all .2s;
+  }
+  .step-node.done .step-dot { background: var(--primary); border-color: rgba(124,105,239,0.4); }
+  .step-node.active .step-dot {
+    background: #fff; border: 3px solid var(--primary);
+    box-shadow: 0 0 0 4px rgba(124,105,239,0.28);
+  }
+  .step-label { font-size: 12.5px; color: var(--text-muted); }
+  .step-node.active .step-label, .step-node.done .step-label { color: #fff; font-weight: 500; }
+  .step-line { flex: 1; height: 2px; background: rgba(255,255,255,0.1); margin: -18px -14px 0; }
+  .step-line.done { background: var(--primary); }
+
+  .wizard-body { flex: 1; padding: 18px 28px 88px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .wizard-split { display: flex; gap: 20px; align-items: flex-start; }
+  .wizard-main { flex: 1; min-width: 0; }
+  .pdf-pane {
+    width: 440px; flex-shrink: 0; position: sticky; top: 122px;
+    background: #232530; border: 1px solid var(--border-strong); border-radius: 10px;
+    overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    max-height: calc(100vh - 196px); display: flex; flex-direction: column;
+  }
+  .pdf-pane-head {
+    padding: 11px 14px; background: #1d1f29; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600;
+  }
+  .pdf-sheet-wrap { flex: 1; overflow-y: auto; padding: 14px; background: #181a22; }
+  .pdf-paper {
+    background: #f8f9fc; color: #1e2330; border-radius: 4px; padding: 18px 20px;
+    font-size: 12px; line-height: 1.7; box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .pdf-paper h4 {
+    text-align: center; font-size: 14px; color: #111827; padding-bottom: 8px;
+    border-bottom: 1.5px solid #2b3245; margin-bottom: 10px; letter-spacing: 1px;
+  }
+  .pdf-sec { margin-bottom: 9px; }
+  .pdf-sec-t { font-weight: 700; color: #2b3245; margin-bottom: 2px; }
+  .pdf-hl { background: rgba(46, 196, 182, 0.22); padding: 0 3px; border-radius: 2px; }
+
+  .assist-bar {
+    position: sticky; top: 54px; z-index: 40;
+    background: rgba(29, 31, 41, 0.96); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    padding: 11px 16px; margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+  }
+  .src-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 4px;
+    line-height: 15px; vertical-align: middle; margin-left: 5px; letter-spacing: 0.2px;
+  }
+  .src-ai { background: rgba(124,105,239,0.2); color: #c4baff; border: 1px solid rgba(124,105,239,0.38); }
+  .src-ocr { background: rgba(46,196,182,0.18); color: #6ce5d8; border: 1px solid rgba(46,196,182,0.36); }
+  .src-warn { background: var(--warning-soft); color: var(--warning); border: 1px solid rgba(242,169,59,0.35); }
+
+  .c-section {
+    background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 20px; margin-bottom: 14px;
+  }
+  .c-sec-title {
+    font-size: 14.5px; font-weight: 600; color: #fff; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .c-sub-title {
+    font-size: 12.5px; font-weight: 600; color: var(--text-sub);
+    margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .c-sub-title:first-of-type { margin-top: 0; padding-top: 0; border-top: none; }
+  .c-row {
+    display: flex; align-items: flex-start; gap: 14px; margin-bottom: 11px;
+  }
+  .c-row:last-child { margin-bottom: 0; }
+  .c-label {
+    width: 150px; flex-shrink: 0; text-align: right; color: var(--text-sub);
+    font-size: 12.5px; padding-top: 5px; line-height: 1.4;
+  }
+  .c-ctrl { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .c-num { width: 110px; padding: 5px 10px; }
+
+  .wizard-footer {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 60;
+    background: rgba(23, 24, 32, 0.96); backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border); padding: 0 28px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .dropzone {
+    border: 1.5px dashed rgba(124,105,239,0.5); border-radius: 10px;
+    background: rgba(124,105,239,0.06); padding: 30px 20px; text-align: center;
+    cursor: pointer; transition: all .18s;
+  }
+  .dropzone:hover { border-color: var(--primary); background: rgba(124,105,239,0.12); }
+  .ocr-list { max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .ocr-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    cursor: pointer; transition: background .12s;
+  }
+  .ocr-item:last-child { border-bottom: none; }
+  .ocr-item:hover { background: rgba(255,255,255,0.03); }
+  .ocr-diff-old { color: var(--text-muted); text-decoration: line-through; margin-right: 6px; }
+  .ocr-diff-new { color: #6ce5d8; font-weight: 500; }
+  .spinner {
+    width: 28px; height: 28px; border-radius: 50%; margin: 0 auto 12px;
+    border: 2.5px solid rgba(124,105,239,0.25); border-top-color: var(--primary);
+    animation: spin .75s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -717,6 +841,7 @@ const state = {
 };
 
 let expertDraft = null;
+let collectDraft = null;
 
 function nowStr() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -804,6 +929,7 @@ function renderTopbar() {
 
 function renderBody() {
   if (state.view === 'expert_workspace') return renderExpertWorkspace();
+  if (state.view === 'collect_wizard') return renderCollectWizard();
   if (state.role === 'exp_a' || state.role === 'exp_b') return renderExpertList();
   if (state.topNav === 'imaging') return renderImagingList();
   return state.role === 'doctor' ? renderDoctorLibrary() : renderAdminLibrary();
@@ -867,42 +993,657 @@ function renderImagingList() {
 }
 
 function collectFromImaging(patientId) {
-  state.modal = { type: 'collect', patientId, targetLibrary: 'private' };
+  const p = state.imagingPatients.find(x => x.patientId === patientId);
+  if (!p) return;
+  collectDraft = {
+    step: 1,
+    patientId: p.patientId,
+    patientName: p.name,
+    gender: p.gender,
+    age: p.age,
+    dentition: p.dentition,
+    identity: '医生本人',
+    tag: '',
+    pastHistory: '无特殊系统性疾病史',
+    allergyHistory: '无药物及食物过敏史',
+    familyHistory: '无正畸遗传病史',
+    stages: [
+      { name: '治疗前', date: '2026-06-01' },
+      { name: '治疗中', date: p.lastVisit }
+    ],
+    stageIdx: 0,
+    aiRan: false,
+    pdfFile: null,
+    showPdfPane: false,
+    sources: {},
+    problems: {
+      chief: [],
+      molarL: '', molarR: '',
+      crowdU: '', crowdL: '',
+      overbite: '', overjet: '',
+      midU: '', midUMm: '', midL: '', midLMm: '',
+      boltonAnt: '', boltonAll: '', spee: '',
+      hygiene: '', calculus: '',
+      missing: '', impacted: '', supernumerary: '', caries: '',
+      sagittal: '', vertical: '', chinSym: '',
+      profile: '', frontSym: '', gummy: '',
+      tmjL: '', tmjR: '', openType: '', openDeg: '', openDegMm: '',
+      lipHabit: [], tongueHabit: [], thumbHabit: [],
+      mouthBreath: '', bruxism: '', unilateralChew: '', otherHabit: '',
+      growth: '',
+      angle: '', mao: []
+    },
+    origPlan: { type: '', appliance: '', extract: '', step1: '' }
+  };
+  state.view = 'collect_wizard';
+  state.drawerCaseId = null;
+  state.modal = null;
   render();
 }
 
-function confirmCollectFromImaging() {
-  const { patientId, targetLibrary } = state.modal;
-  const p = state.imagingPatients.find(x => x.patientId === patientId);
-  if (!p) return;
-  p.collected = true;
+const COLLECT_AI_PRESET = {
+  molarL: '安氏Ⅱ类',
+  molarR: '安氏Ⅱ类',
+  missing: '无',
+  sagittal: '骨性Ⅱ类',
+  vertical: '高角',
+  profile: '凸面型',
+  growth: '衰退期'
+};
+
+const COLLECT_OCR_FIELDS = [
+  { key: 'chief', module: '1. 主诉', label: '患者主诉', value: ['牙不齐', '嘴凸'] },
+  { key: 'molarR', module: '2. 牙性问题', label: '右侧磨牙关系', value: '安氏Ⅰ类' },
+  { key: 'crowdU', module: '2. 牙性问题', label: '上牙列拥挤度', value: '5.0', unit: 'mm' },
+  { key: 'crowdL', module: '2. 牙性问题', label: '下牙列拥挤度', value: '3.5', unit: 'mm' },
+  { key: 'overbite', module: '2. 牙性问题', label: '前牙覆合', value: 'Ⅱ°深覆合' },
+  { key: 'overjet', module: '2. 牙性问题', label: '前牙覆盖', value: '5.4', unit: 'mm' },
+  { key: 'midU', module: '2. 牙性问题', label: '上颌中线', value: '居中' },
+  { key: 'midL', module: '2. 牙性问题', label: '下颌中线', value: '右偏', extraKey: 'midLMm', extraVal: '1.0' },
+  { key: 'boltonAnt', module: '2. 牙性问题', label: 'Bolton 前牙比', value: '78.6', unit: '%' },
+  { key: 'boltonAll', module: '2. 牙性问题', label: 'Bolton 全牙比', value: '91.4', unit: '%' },
+  { key: 'spee', module: '2. 牙性问题', label: 'Spee 曲线', value: '3.0', unit: 'mm', lowConf: true },
+  { key: 'hygiene', module: '2. 牙性问题', label: '口腔卫生状况', value: '良好' },
+  { key: 'calculus', module: '2. 牙性问题', label: '牙石', value: '+' },
+  { key: 'missing', module: '2. 牙性问题', label: '缺失牙', value: '18、28' },
+  { key: 'impacted', module: '2. 牙性问题', label: '阻生齿', value: '38、48' },
+  { key: 'supernumerary', module: '2. 牙性问题', label: '多生牙', value: '无' },
+  { key: 'caries', module: '2. 牙性问题', label: '龋病', value: '36', lowConf: true },
+  { key: 'chinSym', module: '3. 骨性问题', label: '颏部对称性', value: '基本对称' },
+  { key: 'frontSym', module: '4. 软组织问题', label: '正貌', value: '基本对称' },
+  { key: 'gummy', module: '4. 软组织问题', label: '露龈笑', value: '有' },
+  { key: 'tmjL', module: '5. 颞下颌关节', label: '左侧 TMJ', value: '基本正常' },
+  { key: 'tmjR', module: '5. 颞下颌关节', label: '右侧 TMJ', value: '弹响' },
+  { key: 'openType', module: '5. 颞下颌关节', label: '开口型', value: '↓' },
+  { key: 'openDeg', module: '5. 颞下颌关节', label: '开口度', value: '正常' },
+  { key: 'lipHabit', module: '6. 功能问题', label: '唇习惯', value: ['开唇露齿'] },
+  { key: 'mouthBreath', module: '6. 功能问题', label: '口呼吸', value: '无' },
+  { key: 'bruxism', module: '6. 功能问题', label: '夜磨牙', value: '无' },
+  { key: 'unilateralChew', module: '6. 功能问题', label: '偏侧咀嚼', value: '无' },
+  { key: 'angle', module: '8. 诊断', label: '安氏分类', value: '安氏Ⅱ类1分类' },
+  { key: 'mao', module: '8. 诊断', label: '毛氏分类', value: ['Ⅱ类2', 'Ⅰ类1'] },
+  { key: 'plan_type', module: '9. 矫治方案', label: '矫治类型', value: '恒牙列矫治', isPlan: true, planKey: 'type' },
+  { key: 'plan_appliance', module: '9. 矫治方案', label: '矫治器类型', value: '固定矫治器', isPlan: true, planKey: 'appliance' },
+  { key: 'plan_extract', module: '9. 矫治方案', label: '拔牙选择', value: '14、24、34、44', isPlan: true, planKey: 'extract' },
+  { key: 'plan_step1', module: '9. 矫治方案', label: '矫治步骤 1', value: '拔除14、24、34、44，排齐整平牙列，强支抗内收前牙，压低上前牙改善露龈笑与深覆合。', isPlan: true, planKey: 'step1' }
+];
+
+function runCollectAI(isManualTrigger = false) {
+  if (!collectDraft) return;
+  let filled = 0, kept = 0;
+  Object.entries(COLLECT_AI_PRESET).forEach(([k, v]) => {
+    if (collectDraft.sources[k] === 'manual') { kept++; return; }
+    collectDraft.problems[k] = v;
+    collectDraft.sources[k] = 'ai';
+    filled++;
+  });
+  collectDraft.aiRan = true;
+  if (isManualTrigger) {
+    toast(kept ? `AI 预分析完成，更新 ${filled} 项（已保留 ${kept} 项手动修改）` : `AI 预分析完成，自动回填 ${filled} 项`);
+  } else {
+    toast(`AI 预分析已自动回填 ${filled} 项`);
+  }
+}
+
+function goCollectStep(step) {
+  if (!collectDraft) return;
+  collectDraft.step = step;
+  if (step === 2 && !collectDraft.aiRan) {
+    runCollectAI(false);
+  }
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setCollectField(key, val) {
+  collectDraft.problems[key] = val;
+  collectDraft.sources[key] = 'manual';
+  render();
+}
+
+function setCollectInput(key, val) {
+  collectDraft.problems[key] = val;
+  collectDraft.sources[key] = 'manual';
+}
+
+function toggleCollectArr(key, val) {
+  const arr = collectDraft.problems[key] || [];
+  const i = arr.indexOf(val);
+  if (i >= 0) arr.splice(i, 1); else arr.push(val);
+  collectDraft.problems[key] = arr;
+  collectDraft.sources[key] = 'manual';
+  render();
+}
+
+function setCollectPlanField(planKey, val) {
+  collectDraft.origPlan[planKey] = val;
+  collectDraft.sources['plan_' + planKey] = 'manual';
+  render();
+}
+
+function formatCollectProblemsForSave(p) {
+  const withUnit = (v, u) => v ? (String(v).includes(u) ? String(v) : `${v} ${u}`) : '无';
+  const fmtMid = (dir, mm) => !dir ? '无' : ((dir === '左偏' || dir === '右偏') && mm ? `${dir} ${mm} mm` : dir);
+  return {
+    chief: p.chief.length ? [...p.chief] : ['无'],
+    molarL: p.molarL || '无', molarR: p.molarR || '无',
+    crowdU: withUnit(p.crowdU, 'mm'), crowdL: withUnit(p.crowdL, 'mm'),
+    overbite: p.overbite || '无', overjet: withUnit(p.overjet, 'mm'),
+    midU: fmtMid(p.midU, p.midUMm), midL: fmtMid(p.midL, p.midLMm),
+    boltonAnt: withUnit(p.boltonAnt, '%'), boltonAll: withUnit(p.boltonAll, '%'),
+    spee: withUnit(p.spee, 'mm'),
+    hygiene: p.hygiene || '无', calculus: p.calculus || '无',
+    missing: p.missing || '无', impacted: p.impacted || '无',
+    supernumerary: p.supernumerary || '无', caries: p.caries || '无',
+    sagittal: p.sagittal || '无', vertical: p.vertical || '无', chinSym: p.chinSym || '无',
+    profile: p.profile || '无', frontSym: p.frontSym || '无', gummy: p.gummy || '无',
+    tmjL: p.tmjL || '无', tmjR: p.tmjR || '无',
+    openType: p.openType || '无', openDeg: p.openDeg === '手动输入' && p.openDegMm ? `${p.openDegMm} mm` : (p.openDeg || '无'),
+    lipHabit: [...(p.lipHabit || [])], tongueHabit: [...(p.tongueHabit || [])], thumbHabit: [...(p.thumbHabit || [])],
+    mouthBreath: p.mouthBreath || '无', bruxism: p.bruxism || '无',
+    unilateralChew: p.unilateralChew || '无', otherHabit: p.otherHabit || '无',
+    growth: p.growth || '无',
+    angle: p.angle || '无', mao: [...(p.mao || [])]
+  };
+}
+
+function submitCollectWizard(targetLibrary) {
+  const d = collectDraft;
+  if (!d) return;
+  const p = state.imagingPatients.find(x => x.patientId === d.patientId);
+  if (p) p.collected = true;
   const newId = '2026-000' + String(110 + state.cases.length);
   const isShared = targetLibrary === 'shared';
   state.cases.unshift({
-    id: newId, patientName: p.name, patientId: p.patientId,
-    gender: p.gender, age: p.age, dentition: p.dentition,
-    identity: '医生本人', collectYear: '2026', creator: '主治医生', isMine: true, tag: '',
-    pastHistory: '无', allergyHistory: '无', familyHistory: '无',
-    stages: [{ name: '治疗前', date: '2026-06-01' }, { name: '治疗中', date: p.lastVisit }],
+    id: newId, patientName: d.patientName, patientId: d.patientId,
+    gender: d.gender, age: d.age, dentition: d.dentition,
+    identity: d.identity, collectYear: '2026', creator: '主治医生', isMine: true, tag: d.tag || '',
+    pastHistory: d.pastHistory || '无', allergyHistory: d.allergyHistory || '无', familyHistory: d.familyHistory || '无',
+    stages: JSON.parse(JSON.stringify(d.stages)),
     libraryType: isShared ? 'shared' : 'private',
     auditStatus: isShared ? 'pending' : 'none',
     shareScope: isShared ? '管理员共享' : '个人私有',
     time: nowStr().slice(0, 10),
     sentToAnnotation: false, assignedExperts: [], annotationStatus: 'none',
-    problems: makeProblems(),
-    origPlan: { type: '恒牙列矫治', appliance: '固定矫治器', extract: '无', step1: '排齐整平牙列，调整咬合。' },
+    problems: formatCollectProblemsForSave(d.problems),
+    origPlan: {
+      type: d.origPlan.type || '恒牙列矫治',
+      appliance: d.origPlan.appliance || '固定矫治器',
+      extract: d.origPlan.extract || '无',
+      step1: d.origPlan.step1 || '按诊断计划排齐整平并调整咬合。'
+    },
     auditLogs: isShared ? [{ time: nowStr(), user: '主治医生', action: '提交至共有病例库', note: '' }] : [],
     expertPlans: {}
   });
-  state.modal = null;
+  collectDraft = null;
+  state.view = 'list';
   state.topNav = 'library';
   if (state.role === 'doctor') {
     state.doctorTab = isShared ? 'shared_mine' : 'private';
   } else if (state.role === 'admin' && isShared) {
     state.adminTab = 'pending';
   }
-  toast(isShared ? '已提交至共有病例库审核' : '已收录至个人病例');
+  toast(isShared ? '已提交至共有病例库审核' : '已收录至个人病例（无需审核）');
   render();
+}
+
+function openOcrUploadModal() {
+  state.modal = { type: 'ocr_upload', stage: 'upload', fileName: '', blanks: [], conflicts: [] };
+  render();
+}
+
+function triggerOcrParse(fileName) {
+  state.modal = { type: 'ocr_upload', stage: 'parsing', fileName, blanks: [], conflicts: [] };
+  render();
+  setTimeout(() => {
+    if (!state.modal || state.modal.type !== 'ocr_upload') return;
+    const blanks = [], conflicts = [];
+    const norm = v => Array.isArray(v) ? v.join('、') : String(v || '');
+    COLLECT_OCR_FIELDS.forEach(item => {
+      const curRaw = item.isPlan ? collectDraft.origPlan[item.planKey] : collectDraft.problems[item.key];
+      const curStr = norm(curRaw);
+      const newStr = norm(item.value) + (item.unit ? ` ${item.unit}` : '') + (item.extraVal ? ` ${item.extraVal} mm` : '');
+      const curDisp = curStr ? (item.unit && !curStr.includes(item.unit) ? `${curStr} ${item.unit}` : curStr) : '';
+      if (!curStr) {
+        blanks.push({ ...item, checked: true, newDisp: newStr });
+      } else if (curStr !== norm(item.value)) {
+        const src = collectDraft.sources[item.key];
+        const srcLabel = src === 'ai' ? 'AI 预填' : (src === 'ocr' ? '上次 OCR' : '手动修改');
+        conflicts.push({ ...item, checked: false, curDisp, newDisp: newStr, srcLabel });
+      }
+    });
+    state.modal = { type: 'ocr_upload', stage: 'review', fileName, blanks, conflicts };
+    render();
+  }, 600);
+}
+
+function handlePdfFileInput(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  triggerOcrParse(f.name);
+}
+
+function toggleOcrPick(bucket, idx) {
+  state.modal[bucket][idx].checked = !state.modal[bucket][idx].checked;
+  render();
+}
+
+function applyOcrSelection() {
+  const m = state.modal;
+  let blankApplied = 0, conflictApplied = 0;
+  const applyItem = item => {
+    if (item.isPlan) {
+      collectDraft.origPlan[item.planKey] = item.value;
+    } else {
+      collectDraft.problems[item.key] = Array.isArray(item.value) ? [...item.value] : item.value;
+      if (item.extraKey) collectDraft.problems[item.extraKey] = item.extraVal;
+    }
+    collectDraft.sources[item.key] = 'ocr';
+  };
+  m.blanks.filter(x => x.checked).forEach(x => { applyItem(x); blankApplied++; });
+  m.conflicts.filter(x => x.checked).forEach(x => { applyItem(x); conflictApplied++; });
+  collectDraft.pdfFile = { name: m.fileName, uploadedAt: nowStr() };
+  state.modal = null;
+  const msg = conflictApplied
+    ? `OCR 已补全 ${blankApplied} 项空白字段，并更新 ${conflictApplied} 项差异字段`
+    : `OCR 已补全 ${blankApplied} 项空白字段`;
+  toast(msg);
+  render();
+}
+
+function openCollectToothModal(fieldKey, title, isPlan = false) {
+  const curVal = isPlan ? collectDraft.origPlan.extract : collectDraft.problems[fieldKey];
+  const arr = (!curVal || curVal === '无') ? [] : String(curVal).split('、').filter(Boolean);
+  state.modal = { type: 'collect_teeth', fieldKey, title, isPlan, selected: arr, toothMode: 'permanent' };
+  render();
+}
+
+function confirmCollectTeeth() {
+  const m = state.modal;
+  const val = m.selected.length ? m.selected.join('、') : '无';
+  if (m.isPlan) {
+    collectDraft.origPlan.extract = val;
+    collectDraft.sources.plan_extract = 'manual';
+  } else {
+    collectDraft.problems[m.fieldKey] = val;
+    collectDraft.sources[m.fieldKey] = 'manual';
+  }
+  state.modal = null;
+  render();
+}
+
+function countCollectStats() {
+  const p = collectDraft.problems;
+  const reqKeys = [
+    'chief','molarL','molarR','crowdU','crowdL','overbite','overjet','midU','midL',
+    'boltonAnt','boltonAll','spee','missing','impacted','supernumerary','caries',
+    'sagittal','vertical','chinSym','profile','frontSym','gummy',
+    'tmjL','tmjR','openType','openDeg','growth','angle','mao'
+  ];
+  let filledReq = 0;
+  reqKeys.forEach(k => {
+    const v = p[k];
+    if (Array.isArray(v) ? v.length > 0 : Boolean(v)) filledReq++;
+  });
+  let aiCnt = 0, ocrCnt = 0;
+  Object.values(collectDraft.sources).forEach(s => {
+    if (s === 'ai') aiCnt++;
+    if (s === 'ocr') ocrCnt++;
+  });
+  return { filledReq, totalReq: reqKeys.length, aiCnt, ocrCnt };
+}
+
+function renderCollectWizard() {
+  const d = collectDraft;
+  const srcTag = k => {
+    const s = d.sources[k];
+    if (s === 'ai') return `<span class="src-tag src-ai">AI</span>`;
+    if (s === 'ocr') return `<span class="src-tag src-ocr">OCR</span>`;
+    return '';
+  };
+  const pillSingle = (key, opts) => `
+    <div class="pill-group">
+      ${opts.map(o => `<button class="pill sm ${d.problems[key]===o?'active':''}" onclick="setCollectField('${key}','${o}')">${o}</button>`).join('')}
+    </div>`;
+  const pillMulti = (key, opts) => `
+    <div class="pill-group">
+      ${opts.map(o => `<button class="pill sm ${(d.problems[key]||[]).includes(o)?'active':''}" onclick="toggleCollectArr('${key}','${o}')">${o}</button>`).join('')}
+    </div>`;
+  const toothPicker = (key, title) => {
+    const v = d.problems[key];
+    const hasTeeth = v && v !== '无';
+    return `
+      <div class="pill-group">
+        <button class="pill sm ${v==='无'?'active':''}" onclick="setCollectField('${key}','无')">无</button>
+        <button class="pill sm ${hasTeeth?'active':''}" onclick="openCollectToothModal('${key}','${title}',false)">${hasTeeth ? `牙位：${v}` : '选择牙位'}</button>
+      </div>`;
+  };
+
+  let bodyHtml = '';
+  if (d.step === 1) {
+    bodyHtml = `
+      <div class="c-section">
+        <div class="c-sec-title">身份选择</div>
+        <div class="c-row">
+          <div class="c-label req">身份选择</div>
+          <div class="c-ctrl">
+            ${['医生本人','学生'].map(v => `<button class="pill sm ${d.identity===v?'active':''}" onclick="collectDraft.identity='${v}';render()">${v}</button>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="c-section">
+        <div class="c-sec-title">病例简介</div>
+        <div class="info-grid-4" style="margin-bottom:14px;">
+          <div class="info-item"><span class="info-k">患者姓名</span><span class="info-v">${d.patientName}</span></div>
+          <div class="info-item"><span class="info-k">患者年龄</span><span class="info-v">${d.age}</span></div>
+          <div class="info-item"><span class="info-k">患者性别</span><span class="info-v">${d.gender}</span></div>
+          <div class="info-item"><span class="info-k">患者牙龄</span><span class="info-v">${d.dentition}</span></div>
+        </div>
+        <div class="c-row">
+          <div class="c-label">患者标签</div>
+          <div class="c-ctrl"><input style="width:320px;padding:6px 10px;" placeholder="选填，如：拔牙矫治" value="${d.tag}" oninput="collectDraft.tag=this.value" /></div>
+        </div>
+        <div class="c-row">
+          <div class="c-label req">既往史</div>
+          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.pastHistory=this.value">${d.pastHistory}</textarea></div>
+        </div>
+        <div class="c-row">
+          <div class="c-label req">过敏史</div>
+          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.allergyHistory=this.value">${d.allergyHistory}</textarea></div>
+        </div>
+        <div class="c-row">
+          <div class="c-label req">家族史</div>
+          <div class="c-ctrl"><textarea style="width:100%;height:58px;padding:8px 10px;" oninput="collectDraft.familyHistory=this.value">${d.familyHistory}</textarea></div>
+        </div>
+      </div>
+
+      <div class="c-section">
+        <div class="c-sec-title" style="justify-content:space-between;">
+          <span>治疗阶段影像（已自动关联云端阶段数据）</span>
+          <div style="display:flex;gap:8px;">
+            <button class="btn" onclick="toast('已同步云端影像')">云端导入</button>
+            <button class="btn" onclick="toast('选择本地影像文件')">本地导入</button>
+          </div>
+        </div>
+        <div class="stage-bar">
+          ${d.stages.map((s, idx) => `<button class="stage-btn ${idx===d.stageIdx?'active':''}" onclick="collectDraft.stageIdx=${idx};render()">${s.name} · ${s.date}</button>`).join('')}
+        </div>
+        ${renderStageMediaGrid(d.stages[d.stageIdx] || d.stages[0], false, false)}
+      </div>
+    `;
+  } else if (d.step === 2) {
+    const st = countCollectStats();
+    bodyHtml = `
+      <div class="assist-bar">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:600;color:#fff;">必填项 <span style="color:#c4baff;">${st.filledReq} / ${st.totalReq}</span></span>
+          <span class="src-tag src-ai" style="margin:0;padding:2px 8px;font-size:11.5px;">AI 预填 ${st.aiCnt}</span>
+          <span class="src-tag src-ocr" style="margin:0;padding:2px 8px;font-size:11.5px;">OCR 补全 ${st.ocrCnt}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="runCollectAI(true);render()">重新 AI 预分析</button>
+          ${d.pdfFile ? `
+            <span class="chip" style="padding:5px 10px;background:rgba(46,196,182,0.12);color:#7be6db;border:1px solid rgba(46,196,182,0.3);">${d.pdfFile.name}</span>
+            <button class="btn ${d.showPdfPane?'btn-primary':''}" onclick="collectDraft.showPdfPane=!collectDraft.showPdfPane;render()">${d.showPdfPane ? '收起原 PDF' : '对照原 PDF'}</button>
+            <button class="btn" onclick="openOcrUploadModal()">重新上传 PDF</button>
+          ` : `
+            <button class="btn btn-primary" onclick="openOcrUploadModal()">上传 PDF（OCR 补全）</button>
+          `}
+        </div>
+      </div>
+
+      <div class="wizard-split">
+        <div class="wizard-main">
+          <div class="c-section">
+            <div class="c-sec-title">1. 主诉${srcTag('chief')}</div>
+            <div class="c-row">
+              <div class="c-label req">患者主诉</div>
+              <div class="c-ctrl">${pillMulti('chief', ['牙不齐','嘴凸','兜齿','脸歪','缺牙','其他'])}</div>
+            </div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">2. 牙性问题</div>
+            <div class="c-sub-title">磨牙关系</div>
+            <div class="c-row"><div class="c-label req">左侧磨牙关系${srcTag('molarL')}</div><div class="c-ctrl">${pillSingle('molarL', ['安氏Ⅰ类','安氏Ⅱ类','安氏Ⅲ类','缺失'])}</div></div>
+            <div class="c-row"><div class="c-label req">右侧磨牙关系${srcTag('molarR')}</div><div class="c-ctrl">${pillSingle('molarR', ['安氏Ⅰ类','安氏Ⅱ类','安氏Ⅲ类','缺失'])}</div></div>
+
+            <div class="c-sub-title">拥挤度与覆合覆盖</div>
+            <div class="c-row"><div class="c-label req">上牙列拥挤度${srcTag('crowdU')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.crowdU}" oninput="setCollectInput('crowdU',this.value)" onblur="render()" /><span class="sub-text">mm</span></div></div>
+            <div class="c-row"><div class="c-label req">下牙列拥挤度${srcTag('crowdL')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.crowdL}" oninput="setCollectInput('crowdL',this.value)" onblur="render()" /><span class="sub-text">mm</span></div></div>
+            <div class="c-row"><div class="c-label req">前牙覆合${srcTag('overbite')}</div><div class="c-ctrl">${pillSingle('overbite', ['正常','Ⅰ°深覆合','Ⅱ°深覆合','Ⅲ°深覆合','开合'])}</div></div>
+            <div class="c-row"><div class="c-label req">前牙覆盖${srcTag('overjet')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.overjet}" oninput="setCollectInput('overjet',this.value)" onblur="render()" /><span class="sub-text">mm</span></div></div>
+
+            <div class="c-sub-title">中线、Bolton 与 Spee 曲线</div>
+            <div class="c-row">
+              <div class="c-label req">上颌中线${srcTag('midU')}</div>
+              <div class="c-ctrl">
+                ${pillSingle('midU', ['居中','左偏','右偏','缺失'])}
+                ${(d.problems.midU==='左偏'||d.problems.midU==='右偏') ? `<input class="c-num" style="width:76px;" placeholder="mm" value="${d.problems.midUMm}" oninput="collectDraft.problems.midUMm=this.value" /><span class="sub-text">mm</span>` : ''}
+              </div>
+            </div>
+            <div class="c-row">
+              <div class="c-label req">下颌中线${srcTag('midL')}</div>
+              <div class="c-ctrl">
+                ${pillSingle('midL', ['居中','左偏','右偏','缺失'])}
+                ${(d.problems.midL==='左偏'||d.problems.midL==='右偏') ? `<input class="c-num" style="width:76px;" placeholder="mm" value="${d.problems.midLMm}" oninput="collectDraft.problems.midLMm=this.value" /><span class="sub-text">mm</span>` : ''}
+              </div>
+            </div>
+            <div class="c-row"><div class="c-label req">Bolton 前牙比${srcTag('boltonAnt')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.boltonAnt}" oninput="setCollectInput('boltonAnt',this.value)" onblur="render()" /><span class="sub-text">%</span></div></div>
+            <div class="c-row"><div class="c-label req">Bolton 全牙比${srcTag('boltonAll')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.boltonAll}" oninput="setCollectInput('boltonAll',this.value)" onblur="render()" /><span class="sub-text">%</span></div></div>
+            <div class="c-row"><div class="c-label req">Spee 曲线${srcTag('spee')}</div><div class="c-ctrl"><input class="c-num" placeholder="请输入" value="${d.problems.spee}" oninput="setCollectInput('spee',this.value)" onblur="render()" /><span class="sub-text">mm</span></div></div>
+
+            <div class="c-sub-title">牙周与牙位异常</div>
+            <div class="c-row"><div class="c-label">口腔卫生状况${srcTag('hygiene')}</div><div class="c-ctrl">${pillSingle('hygiene', ['良好','较差'])}</div></div>
+            <div class="c-row"><div class="c-label">牙石${srcTag('calculus')}</div><div class="c-ctrl">${pillSingle('calculus', ['无','+','++','+++'])}</div></div>
+            <div class="c-row"><div class="c-label req">缺失牙${srcTag('missing')}</div><div class="c-ctrl">${toothPicker('missing', '缺失牙位')}</div></div>
+            <div class="c-row"><div class="c-label req">阻生齿${srcTag('impacted')}</div><div class="c-ctrl">${toothPicker('impacted', '阻生齿牙位')}</div></div>
+            <div class="c-row"><div class="c-label req">多生牙${srcTag('supernumerary')}</div><div class="c-ctrl">${toothPicker('supernumerary', '多生牙牙位')}</div></div>
+            <div class="c-row"><div class="c-label req">龋病${srcTag('caries')}</div><div class="c-ctrl">${toothPicker('caries', '龋病牙位')}</div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">3. 骨性问题</div>
+            <div class="c-row"><div class="c-label req">矢状骨面型${srcTag('sagittal')}</div><div class="c-ctrl">${pillSingle('sagittal', ['骨性Ⅰ类','骨性Ⅱ类','骨性Ⅲ类'])}</div></div>
+            <div class="c-row"><div class="c-label req">垂直骨面型${srcTag('vertical')}</div><div class="c-ctrl">${pillSingle('vertical', ['均角','高角','低角'])}</div></div>
+            <div class="c-row"><div class="c-label req">颏部对称性${srcTag('chinSym')}</div><div class="c-ctrl">${pillSingle('chinSym', ['基本对称','颏点左偏','颏点右偏'])}</div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">4. 软组织问题</div>
+            <div class="c-row"><div class="c-label req">侧貌${srcTag('profile')}</div><div class="c-ctrl">${pillSingle('profile', ['直面型','凸面型','凹面型'])}</div></div>
+            <div class="c-row"><div class="c-label req">正貌${srcTag('frontSym')}</div><div class="c-ctrl">${pillSingle('frontSym', ['基本对称','颏点左偏','颏点右偏'])}</div></div>
+            <div class="c-row"><div class="c-label req">露龈笑${srcTag('gummy')}</div><div class="c-ctrl">${pillSingle('gummy', ['有','无'])}</div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">5. 颞下颌关节问题</div>
+            <div class="c-row"><div class="c-label req">左侧 TMJ${srcTag('tmjL')}</div><div class="c-ctrl">${pillSingle('tmjL', ['基本正常','弹响','疼痛'])}</div></div>
+            <div class="c-row"><div class="c-label req">右侧 TMJ${srcTag('tmjR')}</div><div class="c-ctrl">${pillSingle('tmjR', ['基本正常','弹响','疼痛'])}</div></div>
+            <div class="c-row"><div class="c-label req">开口型${srcTag('openType')}</div><div class="c-ctrl">${pillSingle('openType', ['↓','↘','↙'])}</div></div>
+            <div class="c-row">
+              <div class="c-label req">开口度${srcTag('openDeg')}</div>
+              <div class="c-ctrl">
+                ${pillSingle('openDeg', ['正常','手动输入'])}
+                ${d.problems.openDeg==='手动输入' ? `<input class="c-num" style="width:82px;" placeholder="mm" value="${d.problems.openDegMm}" oninput="collectDraft.problems.openDegMm=this.value" /><span class="sub-text">mm</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">6. 功能问题</div>
+            <div class="c-row"><div class="c-label">唇习惯${srcTag('lipHabit')}</div><div class="c-ctrl">${pillMulti('lipHabit', ['开唇露齿','咬上唇习惯','咬下唇习惯'])}</div></div>
+            <div class="c-row"><div class="c-label">舌习惯${srcTag('tongueHabit')}</div><div class="c-ctrl">${pillMulti('tongueHabit', ['吞咽异常','吐舌习惯'])}</div></div>
+            <div class="c-row"><div class="c-label">吮指${srcTag('thumbHabit')}</div><div class="c-ctrl">${pillMulti('thumbHabit', ['拇指','其他'])}</div></div>
+            <div class="c-row"><div class="c-label">口呼吸${srcTag('mouthBreath')}</div><div class="c-ctrl">${pillSingle('mouthBreath', ['有','无'])}</div></div>
+            <div class="c-row"><div class="c-label">夜磨牙${srcTag('bruxism')}</div><div class="c-ctrl">${pillSingle('bruxism', ['有','无'])}</div></div>
+            <div class="c-row"><div class="c-label">偏侧咀嚼${srcTag('unilateralChew')}</div><div class="c-ctrl">${pillSingle('unilateralChew', ['有','无'])}</div></div>
+            <div class="c-row"><div class="c-label">其他不良习惯</div><div class="c-ctrl"><input style="width:100%;padding:6px 10px;" placeholder="选填" value="${d.problems.otherHabit}" oninput="setCollectInput('otherHabit',this.value)" /></div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">7. 生长发育</div>
+            <div class="c-row"><div class="c-label req">生长发育阶段${srcTag('growth')}</div><div class="c-ctrl">${pillSingle('growth', ['加速期','高峰期','减速期','衰退期'])}</div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">8. 诊断</div>
+            <div class="c-row"><div class="c-label req">安氏分类${srcTag('angle')}</div><div class="c-ctrl">${pillSingle('angle', ['安氏Ⅰ类','安氏Ⅱ类','安氏Ⅱ类1分类','安氏Ⅱ类2分类','安氏Ⅱ类1分类亚类','安氏Ⅱ类2分类亚类','安氏Ⅲ类','安氏Ⅲ类亚类'])}</div></div>
+            <div class="c-row"><div class="c-label req">毛氏分类${srcTag('mao')}</div><div class="c-ctrl">${pillMulti('mao', ['Ⅰ类1','Ⅰ类2','Ⅱ类1','Ⅱ类2','Ⅱ类3','Ⅱ类4','Ⅱ类5','Ⅲ类1','Ⅲ类2','Ⅲ类3','Ⅳ类1','Ⅳ类2','Ⅴ类','Ⅵ类'])}</div></div>
+          </div>
+
+          <div class="c-section">
+            <div class="c-sec-title">9. 矫治方案</div>
+            <div class="c-row"><div class="c-label req">矫治类型${srcTag('plan_type')}</div><div class="c-ctrl">
+              <div class="pill-group">${['恒牙列矫治','正畸正颌联合治疗','功能矫治','早期矫治'].map(o => `<button class="pill sm ${d.origPlan.type===o?'active':''}" onclick="setCollectPlanField('type','${o}')">${o}</button>`).join('')}</div>
+            </div></div>
+            <div class="c-row"><div class="c-label req">矫治器类型${srcTag('plan_appliance')}</div><div class="c-ctrl">
+              <div class="pill-group">${['固定矫治器','无托槽隐形矫治器','功能矫治器'].map(o => `<button class="pill sm ${d.origPlan.appliance===o?'active':''}" onclick="setCollectPlanField('appliance','${o}')">${o}</button>`).join('')}</div>
+            </div></div>
+            <div class="c-row"><div class="c-label req">拔牙选择${srcTag('plan_extract')}</div><div class="c-ctrl">
+              <div class="pill-group">
+                <button class="pill sm ${d.origPlan.extract==='无'?'active':''}" onclick="setCollectPlanField('extract','无')">无</button>
+                <button class="pill sm ${d.origPlan.extract && d.origPlan.extract!=='无'?'active':''}" onclick="openCollectToothModal('extract','拔牙牙位',true)">${d.origPlan.extract && d.origPlan.extract!=='无' ? `牙位：${d.origPlan.extract}` : '选择牙位'}</button>
+              </div>
+            </div></div>
+            <div class="c-row"><div class="c-label req">矫治步骤 1${srcTag('plan_step1')}</div><div class="c-ctrl">
+              <textarea style="width:100%;height:74px;padding:8px 10px;" placeholder="请输入矫治步骤" oninput="collectDraft.origPlan.step1=this.value;collectDraft.sources.plan_step1='manual'">${d.origPlan.step1}</textarea>
+            </div></div>
+          </div>
+        </div>
+
+        ${d.showPdfPane && d.pdfFile ? `
+          <aside class="pdf-pane">
+            <div class="pdf-pane-head">
+              <span>${d.pdfFile.name}</span>
+              <button class="icon-btn" style="width:26px;height:26px;" onclick="collectDraft.showPdfPane=false;render()">×</button>
+            </div>
+            <div class="pdf-sheet-wrap">
+              <div class="pdf-paper">
+                <h4>口腔正畸科初诊病历记录单</h4>
+                <div style="display:flex;justify-content:space-between;margin-bottom:8px;color:#4b5563;">
+                  <span>姓名：${d.patientName}</span><span>性别：${d.gender}</span><span>年龄：${d.age}岁</span><span>ID：${d.patientId}</span>
+                </div>
+                <div class="pdf-sec"><div class="pdf-sec-t">一、主诉</div><span class="pdf-hl">牙不齐、嘴凸</span>，要求正畸改善美观。</div>
+                <div class="pdf-sec"><div class="pdf-sec-t">二、口内与模型检查</div>
+                  恒牙列；磨牙关系：左侧安氏Ⅱ类，右侧 <span class="pdf-hl">安氏Ⅰ类</span>；上牙列拥挤 <span class="pdf-hl">5.0 mm</span>，下牙列拥挤 <span class="pdf-hl">3.5 mm</span>；前牙 <span class="pdf-hl">Ⅱ°深覆合</span>，覆盖 <span class="pdf-hl">5.4 mm</span>；上中线居中，下中线 <span class="pdf-hl">右偏 1.0 mm</span>；Bolton 前牙比 <span class="pdf-hl">78.6%</span>，全牙比 <span class="pdf-hl">91.4%</span>；Spee 曲线 <span class="pdf-hl">3.0 mm</span>；口腔卫生 <span class="pdf-hl">良好</span>，牙石 <span class="pdf-hl">+</span>；缺失牙 <span class="pdf-hl">18、28</span>，阻生齿 <span class="pdf-hl">38、48</span>，无多生牙，<span class="pdf-hl">36 龋坏</span>。
+                </div>
+                <div class="pdf-sec"><div class="pdf-sec-t">三、颌面与软组织检查</div>
+                  骨性Ⅱ类高角，颏部基本对称；侧貌凸面型，正貌基本对称，微笑见明显 <span class="pdf-hl">露龈笑</span>。
+                </div>
+                <div class="pdf-sec"><div class="pdf-sec-t">四、颞下颌关节与功能</div>
+                  左侧 TMJ 基本正常，右侧 TMJ <span class="pdf-hl">弹响</span>；开口型 <span class="pdf-hl">↓</span>，开口度正常；存在 <span class="pdf-hl">开唇露齿</span>，无口呼吸、夜磨牙及偏侧咀嚼。
+                </div>
+                <div class="pdf-sec"><div class="pdf-sec-t">五、初步诊断</div>
+                  <span class="pdf-hl">安氏Ⅱ类1分类</span>；毛氏 <span class="pdf-hl">Ⅱ类2、Ⅰ类1</span>；骨性Ⅱ类高角。
+                </div>
+                <div class="pdf-sec"><div class="pdf-sec-t">六、矫治计划</div>
+                  恒牙列固定矫治，拔除 <span class="pdf-hl">14、24、34、44</span>，强支抗内收前牙，压低上前牙改善露龈笑与深覆合。
+                </div>
+              </div>
+            </div>
+          </aside>
+        ` : ''}
+      </div>
+    `;
+  } else {
+    const previewProbs = formatCollectProblemsForSave(d.problems);
+    bodyHtml = `
+      <div class="c-section">
+        <div class="c-sec-title">基本资料</div>
+        <div class="info-grid-4">
+          <div class="info-item"><span class="info-k">身份选择</span><span class="info-v">${d.identity}</span></div>
+          <div class="info-item"><span class="info-k">患者姓名</span><span class="info-v">${d.patientName}</span></div>
+          <div class="info-item"><span class="info-k">性别 / 年龄</span><span class="info-v">${d.gender} / ${d.age}岁</span></div>
+          <div class="info-item"><span class="info-k">牙龄</span><span class="info-v">${d.dentition}</span></div>
+        </div>
+        <div class="history-box">
+          <div class="history-card"><div class="history-card-k">既往史</div><div class="history-card-v">${d.pastHistory || '无'}</div></div>
+          <div class="history-card"><div class="history-card-k">过敏史</div><div class="history-card-v">${d.allergyHistory || '无'}</div></div>
+          <div class="history-card"><div class="history-card-k">家族史</div><div class="history-card-v">${d.familyHistory || '无'}</div></div>
+        </div>
+      </div>
+
+      <div class="c-section">
+        <div class="c-sec-title">治疗阶段影像（${d.stages.length} 个阶段）</div>
+        ${renderStageMediaGrid(d.stages[0], false, false)}
+      </div>
+
+      <div class="c-section">
+        <div class="c-sec-title" style="justify-content:space-between;">
+          <span>患者问题列表（1–8）</span>
+          ${renderProblemToggle()}
+        </div>
+        ${renderFullProblemList(previewProbs)}
+      </div>
+
+      <div class="c-section">
+        <div class="c-sec-title">9. 矫治方案</div>
+        <div class="prob-grid">
+          <div class="prob-cell"><span class="prob-k">矫治类型</span><span class="prob-v">${d.origPlan.type || '未填写'}</span></div>
+          <div class="prob-cell"><span class="prob-k">矫治器类型</span><span class="prob-v">${d.origPlan.appliance || '未填写'}</span></div>
+          <div class="prob-cell span-2"><span class="prob-k">拔牙选择</span><span class="prob-v">${d.origPlan.extract || '无'}</span></div>
+          <div class="prob-cell span-2"><span class="prob-k">矫治步骤</span><span class="prob-v" style="text-align:left;">${d.origPlan.step1 || '未填写'}</span></div>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="wizard-shell">
+      <div class="stepper-bar">
+        <button class="btn btn-ghost" style="padding:5px 12px;" onclick="state.view='list';render()">← 返回影像数据</button>
+        <div class="stepper-track">
+          <div class="step-node ${d.step===1?'active':'done'}" onclick="goCollectStep(1)">
+            <div class="step-dot"></div><span class="step-label">基本资料</span>
+          </div>
+          <div class="step-line ${d.step>=2?'done':''}"></div>
+          <div class="step-node ${d.step===2?'active':(d.step>2?'done':'')}" onclick="goCollectStep(2)">
+            <div class="step-dot"></div><span class="step-label">诊断与矫治计划</span>
+          </div>
+          <div class="step-line ${d.step>=3?'done':''}"></div>
+          <div class="step-node ${d.step===3?'active':''}" onclick="goCollectStep(3)">
+            <div class="step-dot"></div><span class="step-label">病例预览</span>
+          </div>
+        </div>
+        <div style="width:110px;text-align:right;font-size:12.5px;color:var(--text-sub);">${d.patientName}</div>
+      </div>
+
+      <div class="wizard-body">${bodyHtml}</div>
+
+      <div class="wizard-footer">
+        <div class="sub-text">${d.patientName} · ${d.patientId}</div>
+        <div style="display:flex;gap:10px;">
+          ${d.step > 1 ? `<button class="btn" onclick="goCollectStep(${d.step - 1})">上一步</button>` : ''}
+          ${d.step < 3 ? `<button class="btn btn-primary" onclick="goCollectStep(${d.step + 1})">下一步</button>` : `
+            <button class="btn" onclick="submitCollectWizard('private')">保存至个人病例</button>
+            <button class="btn btn-primary" onclick="submitCollectWizard('shared')">提交至共有病例库</button>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 /* ==================== 3. 医生端独立「病例库」（个人病例免审 / 共有库提交 / 全科共享） ==================== */
@@ -1916,31 +2657,133 @@ function openPlanPreview() { state.modal = { type: 'preview' }; render(); }
 function renderModal() {
   if (!state.modal) return '';
   const m = state.modal;
-  if (m.type === 'collect') {
-    const p = state.imagingPatients.find(x => x.patientId === m.patientId) || {};
+  if (m.type === 'ocr_upload') {
+    if (m.stage === 'upload') {
+      return `
+        <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+          <div class="modal" style="width:520px;">
+            <div class="modal-head"><span>上传病历 PDF（OCR 补全）</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+            <div class="modal-body">
+              <label class="dropzone" style="display:block;">
+                <input type="file" accept=".pdf" style="display:none;" onchange="handlePdfFileInput(this)" />
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#9d8dff" stroke-width="1.6" style="margin-bottom:8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                <div style="font-size:14px;font-weight:500;color:#fff;">点击选择本地病历 PDF 文件</div>
+                <div class="sub-text" style="margin-top:4px;">支持单页或多页 PDF（≤ 20MB），自动识别并补全空白字段</div>
+              </label>
+              <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+                <span class="sub-text">仅补全空白项，不覆盖 AI 与手动已填项</span>
+                <button class="btn-row btn-row-primary" onclick="triggerOcrParse('正畸初诊病历_${collectDraft.patientName}.pdf')">使用示例病历 PDF</button>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <button class="btn" onclick="state.modal=null;render()">取消</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    if (m.stage === 'parsing') {
+      return `
+        <div class="modal-mask">
+          <div class="modal" style="width:420px;">
+            <div class="modal-head"><span>正在解析 PDF</span></div>
+            <div class="modal-body" style="padding:36px 20px;text-align:center;">
+              <div class="spinner"></div>
+              <div style="font-weight:500;color:#fff;">${m.fileName}</div>
+              <div class="sub-text" style="margin-top:6px;">正在识别病历字段并比对当前表单…</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    const selBlanks = m.blanks.filter(x => x.checked).length;
+    const selConfs = m.conflicts.filter(x => x.checked).length;
     return `
       <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
-        <div class="modal">
-          <div class="modal-head"><span>收录病例 · ${p.name || ''}</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+        <div class="modal" style="width:620px;">
+          <div class="modal-head">
+            <span>OCR 识别结果确认</span>
+            <button class="icon-btn" onclick="state.modal=null;render()">×</button>
+          </div>
           <div class="modal-body">
-            <div class="expert-pick ${m.targetLibrary==='private'?'picked':''}" onclick="state.modal.targetLibrary='private';render()">
-              <div>
-                <div style="font-weight:500;">个人病例库</div>
-                <div class="sub-text">仅本人可见，无需审核，直接收录至个人病例</div>
-              </div>
-              <input type="radio" name="targetLib" ${m.targetLibrary==='private'?'checked':''} />
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span style="font-weight:500;color:#fff;">${m.fileName}</span>
+              <span class="status-pill st-success"><span class="dot" style="background:currentColor;"></span>患者核验一致：${collectDraft.patientName}</span>
             </div>
-            <div class="expert-pick ${m.targetLibrary==='shared'?'picked':''}" onclick="state.modal.targetLibrary='shared';render()">
-              <div>
-                <div style="font-weight:500;">共有病例库</div>
-                <div class="sub-text">提交病例库管理员审核，通过后沉淀入共有病例库</div>
+
+            <div style="font-size:12.5px;font-weight:600;color:#fff;margin-bottom:7px;">
+              可补全空白字段（${selBlanks} / ${m.blanks.length}）
+            </div>
+            ${m.blanks.length ? `
+              <div class="ocr-list" style="margin-bottom:14px;">
+                ${m.blanks.map((it, idx) => `
+                  <div class="ocr-item" onclick="toggleOcrPick('blanks', ${idx})">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <input type="checkbox" style="pointer-events:none;" ${it.checked?'checked':''} />
+                      <span class="sub-text" style="margin:0;">${it.module}</span>
+                      <span style="color:#fff;">${it.label}</span>
+                      ${it.lowConf ? `<span class="src-tag src-warn">需核对</span>` : ''}
+                    </div>
+                    <span class="ocr-diff-new">${it.newDisp}</span>
+                  </div>
+                `).join('')}
               </div>
-              <input type="radio" name="targetLib" ${m.targetLibrary==='shared'?'checked':''} />
+            ` : `<div class="sub-text" style="margin-bottom:14px;">当前表单已无空白可补全项</div>`}
+
+            ${m.conflicts.length ? `
+              <div style="font-size:12.5px;font-weight:600;color:var(--warning);margin-bottom:7px;">
+                与当前值存在差异（${m.conflicts.length} 项，默认保留原值，勾选即替换）
+              </div>
+              <div class="ocr-list" style="max-height:140px;">
+                ${m.conflicts.map((it, idx) => `
+                  <div class="ocr-item" onclick="toggleOcrPick('conflicts', ${idx})">
+                    <div style="display:flex;align-items:center;gap:8px;">
+                      <input type="checkbox" style="pointer-events:none;" ${it.checked?'checked':''} />
+                      <span style="color:#fff;">${it.label}</span>
+                      <span class="expert-state-tag">${it.srcLabel}</span>
+                    </div>
+                    <div>
+                      <span class="ocr-diff-old">${it.curDisp}</span>
+                      <span class="ocr-diff-new">${it.newDisp}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <div class="modal-foot">
+            <button class="btn" onclick="state.modal=null;render()">取消</button>
+            <button class="btn btn-primary" ${!(selBlanks + selConfs) ? 'disabled' : ''} onclick="applyOcrSelection()">确认填入（${selBlanks + selConfs} 项）</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'collect_teeth') {
+    const isDec = m.toothMode === 'deciduous';
+    const up = isDec ? ['55','54','53','52','51','61','62','63','64','65'] : ['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'];
+    const lo = isDec ? ['85','84','83','82','81','71','72','73','74','75'] : ['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38'];
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal" style="width:540px;">
+          <div class="modal-head"><span>选择${m.title}</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="sub-text">已选：${m.selected.length ? m.selected.join('、') : '无'}</span>
+              <div class="seg-switch">
+                <button class="seg-btn ${!isDec?'active':''}" onclick="state.modal.toothMode='permanent';render()">恒牙</button>
+                <button class="seg-btn ${isDec?'active':''}" onclick="state.modal.toothMode='deciduous';render()">乳牙</button>
+              </div>
+            </div>
+            <div class="tooth-chart">
+              <div class="tooth-row ${isDec?'deciduous':''}">${up.map(t=>`<div class="tooth-cell ${m.selected.includes(t)?'selected':''}" onclick="toggleArr(state.modal.selected,'${t}')">${t}</div>`).join('')}</div>
+              <div style="height:1px;background:rgba(255,255,255,0.08);margin:6px 0;"></div>
+              <div class="tooth-row ${isDec?'deciduous':''}">${lo.map(t=>`<div class="tooth-cell ${m.selected.includes(t)?'selected':''}" onclick="toggleArr(state.modal.selected,'${t}')">${t}</div>`).join('')}</div>
             </div>
           </div>
           <div class="modal-foot">
             <button class="btn" onclick="state.modal=null;render()">取消</button>
-            <button class="btn btn-primary" onclick="confirmCollectFromImaging()">确认收录</button>
+            <button class="btn btn-primary" onclick="confirmCollectTeeth()">确定</button>
           </div>
         </div>
       </div>
