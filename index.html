@@ -175,8 +175,8 @@
   tbody tr { transition: background .14s ease; }
   tbody tr:hover td { background: rgba(124, 105, 239, 0.06); }
   tbody tr:last-child td { border-bottom: none; }
-  input[type="checkbox"] { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
-  input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .35; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); width: 14px; height: 14px; cursor: pointer; }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { cursor: not-allowed; opacity: .35; }
 
   .patient-cell { display: flex; align-items: center; gap: 11px; }
   .avatar {
@@ -501,7 +501,7 @@ function defaultPathPlan(pathKey) {
 const state = {
   role: 'admin',            // 'doctor' | 'admin' | 'exp_a' | 'exp_b'
   topNav: 'library',        // 'imaging' | 'library'
-  doctorTab: 'mine',        // 'mine' | 'public'
+  doctorTab: 'private',     // 'private' | 'shared_mine' | 'public'
   doctorStatusFilter: 'all',
   adminTab: 'annotation',   // 'pending' | 'library' | 'annotation'
   expertTab: 'pending',     // 'pending' | 'submitted'
@@ -534,7 +534,7 @@ const state = {
         { name: '治疗中', date: '2026-03-18' },
         { name: '治疗后', date: '2026-12-10' }
       ],
-      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-25',
+      auditStatus: 'approved', libraryType: 'shared', shareScope: '管理员共享', time: '2026-12-25',
       sentToAnnotation: true, assignedExperts: ['exp_a', 'exp_b', 'exp_c'],
       annotationStatus: 'partial',
       problems: makeProblems(),
@@ -568,7 +568,7 @@ const state = {
         { name: '治疗前', date: '2025-08-05' },
         { name: '治疗中', date: '2026-05-14' }
       ],
-      auditStatus: 'approved', shareScope: '全科共享', time: '2026-12-23',
+      auditStatus: 'approved', libraryType: 'shared', shareScope: '全科共享', time: '2026-12-23',
       sentToAnnotation: true, assignedExperts: ['exp_a', 'exp_b'],
       annotationStatus: 'pending',
       problems: makeProblems({
@@ -590,7 +590,7 @@ const state = {
         { name: '治疗前', date: '2025-09-10' },
         { name: '治疗后', date: '2026-11-20' }
       ],
-      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-22',
+      auditStatus: 'approved', libraryType: 'shared', shareScope: '管理员共享', time: '2026-12-22',
       sentToAnnotation: true, assignedExperts: [],
       annotationStatus: 'unassigned',
       problems: makeProblems({
@@ -611,7 +611,7 @@ const state = {
         { name: '治疗前', date: '2025-03-01' },
         { name: '治疗后', date: '2026-11-28' }
       ],
-      auditStatus: 'approved', shareScope: '全科共享', time: '2026-12-20',
+      auditStatus: 'approved', libraryType: 'shared', shareScope: '全科共享', time: '2026-12-20',
       sentToAnnotation: true, assignedExperts: ['exp_a', 'exp_b'],
       annotationStatus: 'completed',
       problems: makeProblems({
@@ -643,7 +643,7 @@ const state = {
         { name: '治疗前', date: '2025-10-12' },
         { name: '治疗中', date: '2026-10-15' }
       ],
-      auditStatus: 'approved', shareScope: '管理员共享', time: '2026-12-25',
+      auditStatus: 'approved', libraryType: 'shared', shareScope: '管理员共享', time: '2026-12-25',
       sentToAnnotation: false, assignedExperts: [],
       annotationStatus: 'none',
       problems: makeProblems({ chief: ['牙不齐', '缺牙'], missing: '12、22', sagittal: '骨性Ⅰ类', profile: '直面型', angle: '安氏Ⅰ类', lipHabit: [] }),
@@ -660,7 +660,7 @@ const state = {
         { name: '治疗前', date: '2025-07-02' },
         { name: '治疗中', date: '2026-09-20' }
       ],
-      auditStatus: 'pending', shareScope: '管理员共享', time: '2026-12-26',
+      auditStatus: 'pending', libraryType: 'shared', shareScope: '管理员共享', time: '2026-12-26',
       sentToAnnotation: false, assignedExperts: [],
       annotationStatus: 'none',
       problems: makeProblems({ chief: ['嘴凸', '牙不齐'], overjet: '6.0 mm', sagittal: '骨性Ⅱ类', vertical: '高角', profile: '凸面型', gummy: '有' }),
@@ -674,7 +674,7 @@ const state = {
       creator: '主治医生', isMine: true, tag: '深覆合',
       pastHistory: '无', allergyHistory: '无', familyHistory: '无',
       stages: [{ name: '治疗前', date: '2026-01-12' }, { name: '治疗中', date: '2026-11-05' }],
-      auditStatus: 'rejected', shareScope: '管理员共享', time: '2026-12-21',
+      auditStatus: 'rejected', libraryType: 'shared', shareScope: '管理员共享', time: '2026-12-21',
       sentToAnnotation: false, assignedExperts: [],
       annotationStatus: 'none',
       problems: makeProblems({ chief: ['牙不齐'], overbite: 'Ⅲ°深覆合', spee: '4.5 mm' }),
@@ -691,12 +691,26 @@ const state = {
       creator: '主治医生', isMine: true, tag: '',
       pastHistory: '无', allergyHistory: '无', familyHistory: '无',
       stages: [{ name: '治疗前', date: '2026-02-14' }, { name: '治疗中', date: '2026-12-01' }],
-      auditStatus: 'private', shareScope: '个人私有', time: '2026-12-27',
+      auditStatus: 'none', libraryType: 'private', shareScope: '个人私有', time: '2026-12-27',
       sentToAnnotation: false, assignedExperts: [],
       annotationStatus: 'none',
       problems: makeProblems({ chief: ['牙不齐'], crowdU: '3.5 mm', crowdL: '3.0 mm', sagittal: '骨性Ⅰ类', profile: '直面型' }),
       origPlan: { type: '恒牙列矫治', appliance: '无托槽隐形矫治器', extract: '无', step1: '扩弓配合片切排齐牙列。' },
-      auditLogs: [{ time: '2026-12-27 11:00', user: '主治医生', action: '保存私有', note: '' }],
+      auditLogs: [],
+      expertPlans: {}
+    },
+    {
+      id: '2026-000108', patientName: '演示患者K', patientId: 'DEMO-20260011',
+      gender: '女', age: 26, dentition: '恒牙期', identity: '医生本人', collectYear: '2026',
+      creator: '主治医生', isMine: true, tag: '隐形矫治',
+      pastHistory: '无', allergyHistory: '无', familyHistory: '无',
+      stages: [{ name: '治疗前', date: '2026-04-10' }, { name: '治疗中', date: '2026-12-18' }],
+      auditStatus: 'none', libraryType: 'private', shareScope: '个人私有', time: '2026-12-28',
+      sentToAnnotation: false, assignedExperts: [],
+      annotationStatus: 'none',
+      problems: makeProblems({ chief: ['牙不齐'], crowdU: '2.5 mm', crowdL: '2.0 mm', overbite: 'Ⅰ°深覆合', overjet: '3.2 mm', sagittal: '骨性Ⅰ类', profile: '直面型', angle: '安氏Ⅰ类', lipHabit: [] }),
+      origPlan: { type: '恒牙列矫治', appliance: '无托槽隐形矫治器', extract: '无', step1: '不拔牙片切排齐，压低前牙。' },
+      auditLogs: [],
       expertPlans: {}
     }
   ]
@@ -746,7 +760,7 @@ function render() {
 /* ==================== 1. 顶栏（独立一级菜单「病例库」） ==================== */
 function renderTopbar() {
   const isExpert = state.role === 'exp_a' || state.role === 'exp_b';
-  const pendingAuditCnt = state.cases.filter(c => c.auditStatus === 'pending').length;
+  const pendingAuditCnt = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'pending').length;
   const expTodoCnt = isExpert
     ? state.cases.filter(c => c.sentToAnnotation && c.assignedExperts.includes(state.role) && (!c.expertPlans[state.role] || c.expertPlans[state.role].status !== 'submitted')).length
     : 0;
@@ -853,43 +867,59 @@ function renderImagingList() {
 }
 
 function collectFromImaging(patientId) {
+  state.modal = { type: 'collect', patientId, targetLibrary: 'private' };
+  render();
+}
+
+function confirmCollectFromImaging() {
+  const { patientId, targetLibrary } = state.modal;
   const p = state.imagingPatients.find(x => x.patientId === patientId);
   if (!p) return;
   p.collected = true;
   const newId = '2026-000' + String(110 + state.cases.length);
+  const isShared = targetLibrary === 'shared';
   state.cases.unshift({
     id: newId, patientName: p.name, patientId: p.patientId,
     gender: p.gender, age: p.age, dentition: p.dentition,
-    identity: '医生本人', collectYear: '2026', creator: '主治医生', isMine: true, tag: '新收录',
+    identity: '医生本人', collectYear: '2026', creator: '主治医生', isMine: true, tag: '',
     pastHistory: '无', allergyHistory: '无', familyHistory: '无',
     stages: [{ name: '治疗前', date: '2026-06-01' }, { name: '治疗中', date: p.lastVisit }],
-    auditStatus: 'pending', shareScope: '管理员共享', time: nowStr().slice(0, 10),
+    libraryType: isShared ? 'shared' : 'private',
+    auditStatus: isShared ? 'pending' : 'none',
+    shareScope: isShared ? '管理员共享' : '个人私有',
+    time: nowStr().slice(0, 10),
     sentToAnnotation: false, assignedExperts: [], annotationStatus: 'none',
     problems: makeProblems(),
     origPlan: { type: '恒牙列矫治', appliance: '固定矫治器', extract: '无', step1: '排齐整平牙列，调整咬合。' },
-    auditLogs: [{ time: nowStr(), user: '主治医生', action: '发起申请', note: '' }],
+    auditLogs: isShared ? [{ time: nowStr(), user: '主治医生', action: '提交至共有病例库', note: '' }] : [],
     expertPlans: {}
   });
+  state.modal = null;
   state.topNav = 'library';
-  if (state.role === 'doctor') state.doctorTab = 'mine';
-  toast('已收录并提交审核');
+  if (state.role === 'doctor') {
+    state.doctorTab = isShared ? 'shared_mine' : 'private';
+  } else if (state.role === 'admin' && isShared) {
+    state.adminTab = 'pending';
+  }
+  toast(isShared ? '已提交至共有病例库审核' : '已收录至个人病例');
   render();
 }
 
-/* ==================== 3. 医生端独立「病例库」 ==================== */
+/* ==================== 3. 医生端独立「病例库」（个人病例免审 / 共有库提交 / 全科共享） ==================== */
 function renderDoctorLibrary() {
-  const mine = state.cases.filter(c => c.isMine);
-  const shared = state.cases.filter(c => c.auditStatus === 'approved' && c.shareScope === '全科共享');
-  let list = state.doctorTab === 'mine' ? mine : shared;
+  const privateList = state.cases.filter(c => c.isMine && c.libraryType === 'private');
+  const sharedMine = state.cases.filter(c => c.isMine && c.libraryType === 'shared');
+  const publicList = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'approved' && c.shareScope === '全科共享');
+
+  let list = state.doctorTab === 'private' ? privateList : (state.doctorTab === 'shared_mine' ? sharedMine : publicList);
   list = list.filter(c => {
     if (state.search && !c.patientName.includes(state.search) && !c.id.includes(state.search) && !c.patientId.includes(state.search)) return false;
-    if (state.doctorTab === 'mine' && state.doctorStatusFilter !== 'all' && c.auditStatus !== state.doctorStatusFilter) return false;
+    if (state.doctorTab === 'shared_mine' && state.doctorStatusFilter !== 'all' && c.auditStatus !== state.doctorStatusFilter) return false;
     return true;
   });
 
   const auditBadge = st => {
     const map = {
-      private: ['st-muted', '个人私有'],
       pending: ['st-primary', '待审核'],
       rejected: ['st-danger', '审核拒绝'],
       approved: ['st-success', '审核通过']
@@ -902,8 +932,9 @@ function renderDoctorLibrary() {
     <div class="page-wrap">
       <div class="sub-header">
         <div class="sub-tab-list">
-          <button class="sub-tab ${state.doctorTab==='mine'?'active':''}" onclick="state.doctorTab='mine';render()">我的收录 <span class="tab-num">${mine.length}</span></button>
-          <button class="sub-tab ${state.doctorTab==='public'?'active':''}" onclick="state.doctorTab='public';render()">全科共享 <span class="tab-num">${shared.length}</span></button>
+          <button class="sub-tab ${state.doctorTab==='private'?'active':''}" onclick="state.doctorTab='private';render()">个人病例 <span class="tab-num">${privateList.length}</span></button>
+          <button class="sub-tab ${state.doctorTab==='shared_mine'?'active':''}" onclick="state.doctorTab='shared_mine';render()">共有库提交 <span class="tab-num">${sharedMine.length}</span></button>
+          <button class="sub-tab ${state.doctorTab==='public'?'active':''}" onclick="state.doctorTab='public';render()">全科共享 <span class="tab-num">${publicList.length}</span></button>
         </div>
         <button class="btn btn-primary btn-pill" onclick="state.topNav='imaging';render()">+ 去影像数据收录</button>
       </div>
@@ -914,9 +945,9 @@ function renderDoctorLibrary() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
             <input class="search-input" placeholder="请输入患者ID/患者姓名/病例号" value="${state.search}" oninput="state.search=this.value;render()" />
           </div>
-          ${state.doctorTab === 'mine' ? `
+          ${state.doctorTab === 'shared_mine' ? `
             <div class="pill-group">
-              ${[['all','全部'],['private','个人私有'],['pending','待审核'],['rejected','审核拒绝'],['approved','审核通过']]
+              ${[['all','全部'],['pending','待审核'],['rejected','审核拒绝'],['approved','审核通过']]
                 .map(([k,lbl]) => `<button class="pill sm ${state.doctorStatusFilter===k?'active':''}" onclick="state.doctorStatusFilter='${k}';render()">${lbl}</button>`).join('')}
             </div>
           ` : ''}
@@ -928,9 +959,11 @@ function renderDoctorLibrary() {
           <table>
             <thead>
               <tr>
-                <th>患者信息</th><th>患者ID</th><th>病例编号</th><th>治疗阶段</th><th>分享范围</th>
-                ${state.doctorTab==='mine' ? '<th>审核状态</th>' : '<th>创建人</th>'}
-                <th>更新时间</th><th style="width:210px;">操作</th>
+                <th>患者信息</th><th>患者ID</th><th>病例编号</th><th>治疗阶段</th>
+                ${state.doctorTab==='shared_mine' ? '<th>分享范围</th><th>审核状态</th>' : ''}
+                ${state.doctorTab==='public' ? '<th>创建人</th>' : ''}
+                <th>${state.doctorTab==='private' ? '收录时间' : '更新时间'}</th>
+                <th style="width:220px;">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -940,14 +973,14 @@ function renderDoctorLibrary() {
                   <td>${c.patientId}</td>
                   <td>${c.id}</td>
                   <td>${c.stages.map(s => s.name).join(' / ')}</td>
-                  <td>${c.shareScope}</td>
-                  ${state.doctorTab==='mine' ? `<td>${auditBadge(c.auditStatus)}</td>` : `<td>${c.creator}</td>`}
+                  ${state.doctorTab==='shared_mine' ? `<td>${c.shareScope}</td><td>${auditBadge(c.auditStatus)}</td>` : ''}
+                  ${state.doctorTab==='public' ? `<td>${c.creator}</td>` : ''}
                   <td>${c.time}</td>
                   <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button class="btn-row" onclick="openDrawer('${c.id}','detail')">查看病例</button>
-                      ${state.doctorTab==='mine' && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="resubmitCase('${c.id}')">重新提交</button>` : ''}
-                      ${state.doctorTab==='mine' && c.auditStatus==='private' ? `<button class="btn-row btn-row-primary" onclick="resubmitCase('${c.id}')">提交审核</button>` : ''}
+                      ${state.doctorTab==='private' ? `<button class="btn-row btn-row-primary" onclick="openShareConfirmModal('${c.id}')">共享至共有库</button>` : ''}
+                      ${state.doctorTab==='shared_mine' && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="resubmitCase('${c.id}')">修改重提</button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -960,21 +993,43 @@ function renderDoctorLibrary() {
   `;
 }
 
-function resubmitCase(caseId) {
+function openShareConfirmModal(caseId) {
+  state.modal = { type: 'share_confirm', caseId };
+  render();
+}
+
+function confirmShareToLibrary(caseId) {
   const c = getCase(caseId);
+  if (!c) return;
+  c.libraryType = 'shared';
   c.auditStatus = 'pending';
   c.shareScope = '管理员共享';
   c.time = nowStr().slice(0, 10);
-  c.auditLogs.unshift({ time: nowStr(), user: '主治医生', action: '重新提交', note: '' });
+  c.auditLogs = [{ time: nowStr(), user: '主治医生', action: '共享至共有病例库', note: '' }];
+  state.modal = null;
+  state.drawerCaseId = null;
+  state.doctorTab = 'shared_mine';
   toast('已提交至共有病例库审核');
   render();
 }
 
-/* ==================== 4. 管理员端「病例库」 ==================== */
+function resubmitCase(caseId) {
+  const c = getCase(caseId);
+  c.libraryType = 'shared';
+  c.auditStatus = 'pending';
+  c.shareScope = '管理员共享';
+  c.time = nowStr().slice(0, 10);
+  c.auditLogs.unshift({ time: nowStr(), user: '主治医生', action: '修改重提', note: '' });
+  state.drawerCaseId = null;
+  toast('已重新提交审核');
+  render();
+}
+
+/* ==================== 4. 管理员端「病例库」（仅管理共有病例库与标注任务） ==================== */
 function renderAdminLibrary() {
-  const pendingList = state.cases.filter(c => c.auditStatus === 'pending');
-  const libraryList = state.cases.filter(c => c.auditStatus === 'approved');
-  const annoList = state.cases.filter(c => c.auditStatus === 'approved' && c.sentToAnnotation);
+  const pendingList = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'pending');
+  const libraryList = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'approved');
+  const annoList = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'approved' && c.sentToAnnotation);
 
   const filterSearch = c => !state.search || c.patientName.includes(state.search) || c.id.includes(state.search) || c.patientId.includes(state.search);
 
@@ -1200,10 +1255,13 @@ function changeShareScope(id, val) {
   if (c) { c.shareScope = val; toast(`已设为${val}`); render(); }
 }
 function sendToAnnotation(ids) {
+  if (state.role !== 'admin') return;
   let added = 0;
   ids.forEach(id => {
     const c = getCase(id);
-    if (c && !c.sentToAnnotation) { c.sentToAnnotation = true; recomputeStatus(c); added++; }
+    if (c && c.libraryType === 'shared' && c.auditStatus === 'approved' && !c.sentToAnnotation) {
+      c.sentToAnnotation = true; recomputeStatus(c); added++;
+    }
   });
   state.selectedLibIds = [];
   state.adminTab = 'annotation';
@@ -1216,7 +1274,7 @@ function toggleLib(id) {
   render();
 }
 function toggleAllLib(checked) {
-  state.selectedLibIds = checked ? state.cases.filter(c => c.auditStatus==='approved' && !c.sentToAnnotation).map(c=>c.id) : [];
+  state.selectedLibIds = checked ? state.cases.filter(c => c.libraryType==='shared' && c.auditStatus==='approved' && !c.sentToAnnotation).map(c=>c.id) : [];
   render();
 }
 function toggleAnno(id) {
@@ -1726,12 +1784,18 @@ function renderDrawer() {
             <div class="drawer-sub">收录病例号：${c.id}</div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            ${isAdmin && c.auditStatus === 'pending' ? `
+            ${isAdmin && c.libraryType === 'shared' && c.auditStatus === 'pending' ? `
               <button class="btn btn-pill" onclick="openRejectModal('${c.id}')">不合格</button>
               <button class="btn btn-primary btn-pill" onclick="approveCase('${c.id}')">审核通过</button>
             ` : ''}
-            ${isAdmin && c.auditStatus === 'approved' && !c.sentToAnnotation ? `
+            ${isAdmin && c.libraryType === 'shared' && c.auditStatus === 'approved' && !c.sentToAnnotation ? `
               <button class="btn btn-primary btn-pill" onclick="state.drawerCaseId=null;sendToAnnotation(['${c.id}'])">发送至标注</button>
+            ` : ''}
+            ${!isAdmin && c.libraryType === 'private' && c.isMine ? `
+              <button class="btn btn-primary btn-pill" onclick="openShareConfirmModal('${c.id}')">共享至共有库</button>
+            ` : ''}
+            ${!isAdmin && c.libraryType === 'shared' && c.auditStatus === 'rejected' && c.isMine ? `
+              <button class="btn btn-primary btn-pill" onclick="resubmitCase('${c.id}')">修改重提</button>
             ` : ''}
             <button class="icon-btn" style="font-size:18px;" onclick="state.drawerCaseId=null;render()">×</button>
           </div>
@@ -1739,7 +1803,7 @@ function renderDrawer() {
 
         <div class="drawer-tabs">
           <button class="drawer-tab ${state.drawerTab==='detail'?'active':''}" onclick="state.drawerTab='detail';render()">病例详情</button>
-          <button class="drawer-tab ${state.drawerTab==='audit'?'active':''}" onclick="state.drawerTab='audit';render()">审批详情</button>
+          ${c.libraryType === 'shared' ? `<button class="drawer-tab ${state.drawerTab==='audit'?'active':''}" onclick="state.drawerTab='audit';render()">审批详情</button>` : ''}
           ${isAdmin && c.sentToAnnotation ? `<button class="drawer-tab ${state.drawerTab==='annotations'?'active':''}" onclick="state.drawerTab='annotations';render()">专家方案</button>` : ''}
         </div>
 
@@ -1852,6 +1916,54 @@ function openPlanPreview() { state.modal = { type: 'preview' }; render(); }
 function renderModal() {
   if (!state.modal) return '';
   const m = state.modal;
+  if (m.type === 'collect') {
+    const p = state.imagingPatients.find(x => x.patientId === m.patientId) || {};
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal">
+          <div class="modal-head"><span>收录病例 · ${p.name || ''}</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body">
+            <div class="expert-pick ${m.targetLibrary==='private'?'picked':''}" onclick="state.modal.targetLibrary='private';render()">
+              <div>
+                <div style="font-weight:500;">个人病例库</div>
+                <div class="sub-text">仅本人可见，无需审核，直接收录至个人病例</div>
+              </div>
+              <input type="radio" name="targetLib" ${m.targetLibrary==='private'?'checked':''} />
+            </div>
+            <div class="expert-pick ${m.targetLibrary==='shared'?'picked':''}" onclick="state.modal.targetLibrary='shared';render()">
+              <div>
+                <div style="font-weight:500;">共有病例库</div>
+                <div class="sub-text">提交病例库管理员审核，通过后沉淀入共有病例库</div>
+              </div>
+              <input type="radio" name="targetLib" ${m.targetLibrary==='shared'?'checked':''} />
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button class="btn" onclick="state.modal=null;render()">取消</button>
+            <button class="btn btn-primary" onclick="confirmCollectFromImaging()">确认收录</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'share_confirm') {
+    const c = getCase(m.caseId);
+    return `
+      <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
+        <div class="modal" style="width:440px;">
+          <div class="modal-head"><span>共享至共有病例库</span><button class="icon-btn" onclick="state.modal=null;render()">×</button></div>
+          <div class="modal-body" style="color:var(--text-sub);line-height:1.7;">
+            确认将病例 <strong style="color:#fff;">${c.id}（${c.patientName}）</strong> 提交至共有病例库？<br/>
+            提交后将进入管理员待审核队列，审核通过后正式沉淀入共有病例库。
+          </div>
+          <div class="modal-foot">
+            <button class="btn" onclick="state.modal=null;render()">取消</button>
+            <button class="btn btn-primary" onclick="confirmShareToLibrary('${c.id}')">确认提交</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
   if (m.type === 'reject') {
     return `
       <div class="modal-mask" onclick="if(event.target===this){state.modal=null;render();}">
