@@ -637,8 +637,9 @@ function defaultPathPlan(pathKey) {
 const state = {
   role: 'admin',            // 'doctor' | 'admin' | 'exp_a' | 'exp_b'
   topNav: 'library',        // 'imaging' | 'library'
-  doctorTab: 'private',     // 'private' | 'shared_mine' | 'public'
+  doctorTab: 'private',     // 'private' | 'shared'
   doctorStatusFilter: 'all',
+  doctorOnlyMine: false,
   adminTab: 'annotation',   // 'pending' | 'library' | 'annotation'
   expertTab: 'pending',     // 'pending' | 'submitted'
   view: 'list',             // 'list' | 'expert_workspace'
@@ -1056,11 +1057,6 @@ function collectFromImaging(patientId) {
   render();
 }
 
-function quickStartCollect() {
-  const uncollected = state.imagingPatients.find(p => !p.collected) || state.imagingPatients[0];
-  collectFromImaging(uncollected.patientId);
-}
-
 function openEditCaseWizard(caseId, isResubmit = false) {
   const c = getCase(caseId);
   if (!c) return;
@@ -1349,7 +1345,7 @@ function submitCollectWizard(targetLibrary) {
     collectDraft = null;
     state.view = 'list';
     state.topNav = 'library';
-    if (state.role === 'doctor') state.doctorTab = isShared ? 'shared_mine' : 'private';
+    if (state.role === 'doctor') state.doctorTab = isShared ? 'shared' : 'private';
     toast(isShared ? '已提交至共有病例库审核' : '个人病例修改已保存');
     render();
     return;
@@ -1378,7 +1374,7 @@ function submitCollectWizard(targetLibrary) {
   state.view = 'list';
   state.topNav = 'library';
   if (state.role === 'doctor') {
-    state.doctorTab = isShared ? 'shared_mine' : 'private';
+    state.doctorTab = isShared ? 'shared' : 'private';
   } else if (state.role === 'admin' && isShared) {
     state.adminTab = 'pending';
   }
@@ -1832,7 +1828,7 @@ function renderCollectWizard() {
   return `
     <div class="wizard-shell">
       <div class="stepper-bar">
-        <button class="btn btn-ghost" style="padding:5px 12px;" onclick="state.view='list';render()">← 返回影像数据</button>
+        <button class="btn btn-ghost" style="padding:5px 12px;" onclick="state.view='list';render()">${d.editingCaseId ? '← 返回病例库' : '← 返回影像数据'}</button>
         <div class="stepper-track">
           <div class="step-node ${d.step===1?'active':'done'}" onclick="goCollectStep(1)">
             <div class="step-dot"></div><span class="step-label">基本资料</span>
@@ -1867,16 +1863,18 @@ function renderCollectWizard() {
   `;
 }
 
-/* ==================== 3. 医生端独立「病例库」（个人病例免审 / 共有库提交 / 全科共享） ==================== */
+/* ==================== 3. 医生端独立「病例库」（个人病例库免审 / 共有病例库） ==================== */
 function renderDoctorLibrary() {
   const privateList = state.cases.filter(c => c.isMine && c.libraryType === 'private');
-  const sharedMine = state.cases.filter(c => c.isMine && c.libraryType === 'shared');
-  const publicList = state.cases.filter(c => c.libraryType === 'shared' && c.auditStatus === 'approved' && c.shareScope === '全科共享');
+  const sharedList = state.cases.filter(c => c.libraryType === 'shared' && (c.isMine || (c.auditStatus === 'approved' && c.shareScope === '全科共享')));
 
-  let list = state.doctorTab === 'private' ? privateList : (state.doctorTab === 'shared_mine' ? sharedMine : publicList);
+  let list = state.doctorTab === 'private' ? privateList : sharedList;
   list = list.filter(c => {
     if (state.search && !c.patientName.includes(state.search) && !c.id.includes(state.search) && !c.patientId.includes(state.search)) return false;
-    if (state.doctorTab === 'shared_mine' && state.doctorStatusFilter !== 'all' && c.auditStatus !== state.doctorStatusFilter) return false;
+    if (state.doctorTab === 'shared') {
+      if (state.doctorOnlyMine && !c.isMine) return false;
+      if (state.doctorStatusFilter !== 'all' && c.auditStatus !== state.doctorStatusFilter) return false;
+    }
     return true;
   });
 
@@ -1894,13 +1892,8 @@ function renderDoctorLibrary() {
     <div class="page-wrap">
       <div class="sub-header">
         <div class="sub-tab-list">
-          <button class="sub-tab ${state.doctorTab==='private'?'active':''}" onclick="state.doctorTab='private';render()">个人病例 <span class="tab-num">${privateList.length}</span></button>
-          <button class="sub-tab ${state.doctorTab==='shared_mine'?'active':''}" onclick="state.doctorTab='shared_mine';render()">共有库提交 <span class="tab-num">${sharedMine.length}</span></button>
-          <button class="sub-tab ${state.doctorTab==='public'?'active':''}" onclick="state.doctorTab='public';render()">全科共享 <span class="tab-num">${publicList.length}</span></button>
-        </div>
-        <div style="display:flex;gap:8px;padding-bottom:8px;">
-          <button class="btn" onclick="state.topNav='imaging';render()">影像数据</button>
-          <button class="btn btn-primary btn-pill" onclick="quickStartCollect()">+ 收录病例</button>
+          <button class="sub-tab ${state.doctorTab==='private'?'active':''}" onclick="state.doctorTab='private';render()">个人病例库 <span class="tab-num">${privateList.length}</span></button>
+          <button class="sub-tab ${state.doctorTab==='shared'?'active':''}" onclick="state.doctorTab='shared';render()">共有病例库 <span class="tab-num">${sharedList.length}</span></button>
         </div>
       </div>
 
@@ -1910,13 +1903,19 @@ function renderDoctorLibrary() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
             <input class="search-input" placeholder="请输入患者ID/患者姓名/病例号" value="${state.search}" oninput="state.search=this.value;render()" />
           </div>
-          ${state.doctorTab === 'shared_mine' ? `
+          ${state.doctorTab === 'shared' ? `
             <div class="pill-group">
               ${[['all','全部'],['pending','待审核'],['rejected','审核拒绝'],['approved','审核通过']]
                 .map(([k,lbl]) => `<button class="pill sm ${state.doctorStatusFilter===k?'active':''}" onclick="state.doctorStatusFilter='${k}';render()">${lbl}</button>`).join('')}
             </div>
           ` : ''}
         </div>
+        ${state.doctorTab === 'shared' ? `
+          <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;color:var(--text-sub);font-size:12.5px;user-select:none;">
+            <input type="checkbox" ${state.doctorOnlyMine?'checked':''} onchange="state.doctorOnlyMine=this.checked;render()" />
+            仅看我提交的
+          </label>
+        ` : ''}
       </div>
 
       <div class="table-card">
@@ -1925,10 +1924,9 @@ function renderDoctorLibrary() {
             <thead>
               <tr>
                 <th>患者信息</th><th>患者ID</th><th>病例编号</th><th>治疗阶段</th>
-                ${state.doctorTab==='shared_mine' ? '<th>分享范围</th><th>审核状态</th>' : ''}
-                ${state.doctorTab==='public' ? '<th>创建人</th>' : ''}
+                ${state.doctorTab==='shared' ? '<th>分享范围</th><th>审核状态</th><th>创建人</th>' : ''}
                 <th>${state.doctorTab==='private' ? '收录时间' : '更新时间'}</th>
-                <th style="width:220px;">操作</th>
+                <th style="width:230px;">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -1938,15 +1936,14 @@ function renderDoctorLibrary() {
                   <td>${c.patientId}</td>
                   <td>${c.id}</td>
                   <td>${c.stages.map(s => s.name).join(' / ')}</td>
-                  ${state.doctorTab==='shared_mine' ? `<td>${c.shareScope}</td><td>${auditBadge(c.auditStatus)}</td>` : ''}
-                  ${state.doctorTab==='public' ? `<td>${c.creator}</td>` : ''}
+                  ${state.doctorTab==='shared' ? `<td>${c.shareScope}</td><td>${auditBadge(c.auditStatus)}</td><td>${c.creator}</td>` : ''}
                   <td>${c.time}</td>
                   <td>
                     <div style="display:flex;gap:6px;flex-wrap:wrap;">
                       <button class="btn-row" onclick="openDrawer('${c.id}','detail')">查看病例</button>
                       ${state.doctorTab==='private' ? `<button class="btn-row" onclick="openEditCaseWizard('${c.id}', false)">编辑</button>` : ''}
                       ${state.doctorTab==='private' ? `<button class="btn-row btn-row-primary" onclick="openShareConfirmModal('${c.id}')">共享至共有库</button>` : ''}
-                      ${state.doctorTab==='shared_mine' && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="openEditCaseWizard('${c.id}', true)">修改重提</button>` : ''}
+                      ${state.doctorTab==='shared' && c.isMine && c.auditStatus==='rejected' ? `<button class="btn-row btn-row-primary" onclick="openEditCaseWizard('${c.id}', true)">修改重提</button>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -1974,7 +1971,7 @@ function confirmShareToLibrary(caseId) {
   c.auditLogs = [{ time: nowStr(), user: '主治医生', action: '共享至共有病例库', note: '' }];
   state.modal = null;
   state.drawerCaseId = null;
-  state.doctorTab = 'shared_mine';
+  state.doctorTab = 'shared';
   toast('已提交至共有病例库审核');
   render();
 }
