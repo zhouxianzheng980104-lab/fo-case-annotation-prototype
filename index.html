@@ -2194,7 +2194,7 @@ function renderAnnotationTable(list) {
                 ${c.assignedExperts.length
                   ? c.assignedExperts.map(e => {
                       const ok = c.expertPlans[e] && c.expertPlans[e].status === 'submitted';
-                      return `<span class="chip ${ok?'chip-done':''}">${getExpertName(e)}${!ok ? `<button class="chip-x" title="移除分配" onclick="removeSingleExpert('${c.id}','${e}')">×</button>` : ''}</span>`;
+                      return `<span class="chip ${ok?'chip-done':''}">${getExpertName(e)}</span>`;
                     }).join('')
                   : '<span class="sub-text">-</span>'}
               </td>
